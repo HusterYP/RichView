@@ -1,0 +1,696 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		3BB0FFB11B23F2E5CE4BE2E1 /* Pods_RichViewDemo.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 704532CA0DB204843B66FCC8 /* Pods_RichViewDemo.framework */; };
+		606DE2AAF3991A17B2080226 /* Pods_RichViewDemoTests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 28944ED4B754E68FC40134B9 /* Pods_RichViewDemoTests.framework */; };
+		FF7F4BB31E2BE461E36716F8 /* Pods_RichViewDemo_RichViewDemoUITests.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = DB032C199C3A6DBD5BFC2462 /* Pods_RichViewDemo_RichViewDemoUITests.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		395E9B8B2EB7A83E0050F427 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 395E9B6C2EB7A83D0050F427 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 395E9B732EB7A83D0050F427;
+			remoteInfo = RichViewDemo;
+		};
+		395E9B952EB7A83E0050F427 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 395E9B6C2EB7A83D0050F427 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 395E9B732EB7A83D0050F427;
+			remoteInfo = RichViewDemo;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		068BCE61EA17F1A5223884B8 /* Pods-RichViewDemoTests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RichViewDemoTests.release.xcconfig"; path = "Target Support Files/Pods-RichViewDemoTests/Pods-RichViewDemoTests.release.xcconfig"; sourceTree = "<group>"; };
+		28944ED4B754E68FC40134B9 /* Pods_RichViewDemoTests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RichViewDemoTests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		2BDC3A3C52D0462804CE869B /* Pods-RichViewDemo.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RichViewDemo.debug.xcconfig"; path = "Target Support Files/Pods-RichViewDemo/Pods-RichViewDemo.debug.xcconfig"; sourceTree = "<group>"; };
+		395E9B742EB7A83D0050F427 /* RichViewDemo.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = RichViewDemo.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		395E9B8A2EB7A83E0050F427 /* RichViewDemoTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RichViewDemoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		395E9B942EB7A83E0050F427 /* RichViewDemoUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = RichViewDemoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		48D8E7616B2B38B4EA0F5B16 /* Pods-RichViewDemoTests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RichViewDemoTests.debug.xcconfig"; path = "Target Support Files/Pods-RichViewDemoTests/Pods-RichViewDemoTests.debug.xcconfig"; sourceTree = "<group>"; };
+		704532CA0DB204843B66FCC8 /* Pods_RichViewDemo.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RichViewDemo.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		72A0D814B44F1A7325EF0D5B /* Pods-RichViewDemo-RichViewDemoUITests.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RichViewDemo-RichViewDemoUITests.release.xcconfig"; path = "Target Support Files/Pods-RichViewDemo-RichViewDemoUITests/Pods-RichViewDemo-RichViewDemoUITests.release.xcconfig"; sourceTree = "<group>"; };
+		D53DEF2B634B4457FEF4D1A1 /* Pods-RichViewDemo-RichViewDemoUITests.debug.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RichViewDemo-RichViewDemoUITests.debug.xcconfig"; path = "Target Support Files/Pods-RichViewDemo-RichViewDemoUITests/Pods-RichViewDemo-RichViewDemoUITests.debug.xcconfig"; sourceTree = "<group>"; };
+		DB032C199C3A6DBD5BFC2462 /* Pods_RichViewDemo_RichViewDemoUITests.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_RichViewDemo_RichViewDemoUITests.framework; sourceTree = BUILT_PRODUCTS_DIR; };
+		F7A6C46F0384900C10B3CDF8 /* Pods-RichViewDemo.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-RichViewDemo.release.xcconfig"; path = "Target Support Files/Pods-RichViewDemo/Pods-RichViewDemo.release.xcconfig"; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		395E9B9C2EB7A83E0050F427 /* Exceptions for "RichViewDemo" folder in "RichViewDemo" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 395E9B732EB7A83D0050F427 /* RichViewDemo */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		395E9B762EB7A83D0050F427 /* RichViewDemo */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				395E9B9C2EB7A83E0050F427 /* Exceptions for "RichViewDemo" folder in "RichViewDemo" target */,
+			);
+			path = RichViewDemo;
+			sourceTree = "<group>";
+		};
+		395E9B8D2EB7A83E0050F427 /* RichViewDemoTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = RichViewDemoTests;
+			sourceTree = "<group>";
+		};
+		395E9B972EB7A83E0050F427 /* RichViewDemoUITests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+			);
+			path = RichViewDemoUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		395E9B712EB7A83D0050F427 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				3BB0FFB11B23F2E5CE4BE2E1 /* Pods_RichViewDemo.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		395E9B872EB7A83E0050F427 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				606DE2AAF3991A17B2080226 /* Pods_RichViewDemoTests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		395E9B912EB7A83E0050F427 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				FF7F4BB31E2BE461E36716F8 /* Pods_RichViewDemo_RichViewDemoUITests.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		395E9B6B2EB7A83D0050F427 = {
+			isa = PBXGroup;
+			children = (
+				395E9B762EB7A83D0050F427 /* RichViewDemo */,
+				395E9B8D2EB7A83E0050F427 /* RichViewDemoTests */,
+				395E9B972EB7A83E0050F427 /* RichViewDemoUITests */,
+				395E9B752EB7A83D0050F427 /* Products */,
+				4BFAFA32A25D10B37360315D /* Pods */,
+				FB116666E236884A4FC96154 /* Frameworks */,
+			);
+			sourceTree = "<group>";
+		};
+		395E9B752EB7A83D0050F427 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				395E9B742EB7A83D0050F427 /* RichViewDemo.app */,
+				395E9B8A2EB7A83E0050F427 /* RichViewDemoTests.xctest */,
+				395E9B942EB7A83E0050F427 /* RichViewDemoUITests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4BFAFA32A25D10B37360315D /* Pods */ = {
+			isa = PBXGroup;
+			children = (
+				2BDC3A3C52D0462804CE869B /* Pods-RichViewDemo.debug.xcconfig */,
+				F7A6C46F0384900C10B3CDF8 /* Pods-RichViewDemo.release.xcconfig */,
+				D53DEF2B634B4457FEF4D1A1 /* Pods-RichViewDemo-RichViewDemoUITests.debug.xcconfig */,
+				72A0D814B44F1A7325EF0D5B /* Pods-RichViewDemo-RichViewDemoUITests.release.xcconfig */,
+				48D8E7616B2B38B4EA0F5B16 /* Pods-RichViewDemoTests.debug.xcconfig */,
+				068BCE61EA17F1A5223884B8 /* Pods-RichViewDemoTests.release.xcconfig */,
+			);
+			name = Pods;
+			path = Pods;
+			sourceTree = "<group>";
+		};
+		FB116666E236884A4FC96154 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				704532CA0DB204843B66FCC8 /* Pods_RichViewDemo.framework */,
+				DB032C199C3A6DBD5BFC2462 /* Pods_RichViewDemo_RichViewDemoUITests.framework */,
+				28944ED4B754E68FC40134B9 /* Pods_RichViewDemoTests.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		395E9B732EB7A83D0050F427 /* RichViewDemo */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 395E9B9D2EB7A83E0050F427 /* Build configuration list for PBXNativeTarget "RichViewDemo" */;
+			buildPhases = (
+				0D961AB31FE6FC0D855973C8 /* [CP] Check Pods Manifest.lock */,
+				395E9B702EB7A83D0050F427 /* Sources */,
+				395E9B712EB7A83D0050F427 /* Frameworks */,
+				395E9B722EB7A83D0050F427 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				395E9B762EB7A83D0050F427 /* RichViewDemo */,
+			);
+			name = RichViewDemo;
+			productName = RichViewDemo;
+			productReference = 395E9B742EB7A83D0050F427 /* RichViewDemo.app */;
+			productType = "com.apple.product-type.application";
+		};
+		395E9B892EB7A83E0050F427 /* RichViewDemoTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 395E9BA22EB7A83E0050F427 /* Build configuration list for PBXNativeTarget "RichViewDemoTests" */;
+			buildPhases = (
+				1D650AD00E4C2DC79C5934D1 /* [CP] Check Pods Manifest.lock */,
+				395E9B862EB7A83E0050F427 /* Sources */,
+				395E9B872EB7A83E0050F427 /* Frameworks */,
+				395E9B882EB7A83E0050F427 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				395E9B8C2EB7A83E0050F427 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				395E9B8D2EB7A83E0050F427 /* RichViewDemoTests */,
+			);
+			name = RichViewDemoTests;
+			productName = RichViewDemoTests;
+			productReference = 395E9B8A2EB7A83E0050F427 /* RichViewDemoTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		395E9B932EB7A83E0050F427 /* RichViewDemoUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 395E9BA52EB7A83E0050F427 /* Build configuration list for PBXNativeTarget "RichViewDemoUITests" */;
+			buildPhases = (
+				70EDA8A4026985B1A448FC73 /* [CP] Check Pods Manifest.lock */,
+				395E9B902EB7A83E0050F427 /* Sources */,
+				395E9B912EB7A83E0050F427 /* Frameworks */,
+				395E9B922EB7A83E0050F427 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				395E9B962EB7A83E0050F427 /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				395E9B972EB7A83E0050F427 /* RichViewDemoUITests */,
+			);
+			name = RichViewDemoUITests;
+			productName = RichViewDemoUITests;
+			productReference = 395E9B942EB7A83E0050F427 /* RichViewDemoUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		395E9B6C2EB7A83D0050F427 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 1640;
+				LastUpgradeCheck = 1640;
+				TargetAttributes = {
+					395E9B732EB7A83D0050F427 = {
+						CreatedOnToolsVersion = 16.4;
+					};
+					395E9B892EB7A83E0050F427 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 395E9B732EB7A83D0050F427;
+					};
+					395E9B932EB7A83E0050F427 = {
+						CreatedOnToolsVersion = 16.4;
+						TestTargetID = 395E9B732EB7A83D0050F427;
+					};
+				};
+			};
+			buildConfigurationList = 395E9B6F2EB7A83D0050F427 /* Build configuration list for PBXProject "RichViewDemo" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 395E9B6B2EB7A83D0050F427;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 395E9B752EB7A83D0050F427 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				395E9B732EB7A83D0050F427 /* RichViewDemo */,
+				395E9B892EB7A83E0050F427 /* RichViewDemoTests */,
+				395E9B932EB7A83E0050F427 /* RichViewDemoUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		395E9B722EB7A83D0050F427 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		395E9B882EB7A83E0050F427 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		395E9B922EB7A83E0050F427 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		0D961AB31FE6FC0D855973C8 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-RichViewDemo-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		1D650AD00E4C2DC79C5934D1 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-RichViewDemoTests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+		70EDA8A4026985B1A448FC73 /* [CP] Check Pods Manifest.lock */ = {
+			isa = PBXShellScriptBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+				"${PODS_PODFILE_DIR_PATH}/Podfile.lock",
+				"${PODS_ROOT}/Manifest.lock",
+			);
+			name = "[CP] Check Pods Manifest.lock";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+				"$(DERIVED_FILE_DIR)/Pods-RichViewDemo-RichViewDemoUITests-checkManifestLockResult.txt",
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "diff \"${PODS_PODFILE_DIR_PATH}/Podfile.lock\" \"${PODS_ROOT}/Manifest.lock\" > /dev/null\nif [ $? != 0 ] ; then\n    # print error to STDERR\n    echo \"error: The sandbox is not in sync with the Podfile.lock. Run 'pod install' or update your CocoaPods installation.\" >&2\n    exit 1\nfi\n# This output is used by Xcode 'outputs' to avoid re-running this script phase.\necho \"SUCCESS\" > \"${SCRIPT_OUTPUT_FILE_0}\"\n";
+			showEnvVarsInLog = 0;
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		395E9B702EB7A83D0050F427 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		395E9B862EB7A83E0050F427 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		395E9B902EB7A83E0050F427 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		395E9B8C2EB7A83E0050F427 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 395E9B732EB7A83D0050F427 /* RichViewDemo */;
+			targetProxy = 395E9B8B2EB7A83E0050F427 /* PBXContainerItemProxy */;
+		};
+		395E9B962EB7A83E0050F427 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 395E9B732EB7A83D0050F427 /* RichViewDemo */;
+			targetProxy = 395E9B952EB7A83E0050F427 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		395E9B9E2EB7A83E0050F427 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 2BDC3A3C52D0462804CE869B /* Pods-RichViewDemo.debug.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RichViewDemo/Info.plist;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ping.richview.demo.RichViewDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		395E9B9F2EB7A83E0050F427 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = F7A6C46F0384900C10B3CDF8 /* Pods-RichViewDemo.release.xcconfig */;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = RichViewDemo/Info.plist;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchStoryboardName = LaunchScreen;
+				INFOPLIST_KEY_UIMainStoryboardFile = Main;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ping.richview.demo.RichViewDemo;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		395E9BA02EB7A83E0050F427 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		395E9BA12EB7A83E0050F427 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 2DN4886448;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		395E9BA32EB7A83E0050F427 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 48D8E7616B2B38B4EA0F5B16 /* Pods-RichViewDemoTests.debug.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ping.richview.demo.RichViewDemoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RichViewDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RichViewDemo";
+			};
+			name = Debug;
+		};
+		395E9BA42EB7A83E0050F427 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 068BCE61EA17F1A5223884B8 /* Pods-RichViewDemoTests.release.xcconfig */;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				GENERATE_INFOPLIST_FILE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ping.richview.demo.RichViewDemoTests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/RichViewDemo.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/RichViewDemo";
+			};
+			name = Release;
+		};
+		395E9BA62EB7A83E0050F427 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = D53DEF2B634B4457FEF4D1A1 /* Pods-RichViewDemo-RichViewDemoUITests.debug.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ping.richview.demo.RichViewDemoUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = RichViewDemo;
+			};
+			name = Debug;
+		};
+		395E9BA72EB7A83E0050F427 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 72A0D814B44F1A7325EF0D5B /* Pods-RichViewDemo-RichViewDemoUITests.release.xcconfig */;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 2DN4886448;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = ping.richview.demo.RichViewDemoUITests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_TARGET_NAME = RichViewDemo;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		395E9B6F2EB7A83D0050F427 /* Build configuration list for PBXProject "RichViewDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				395E9BA02EB7A83E0050F427 /* Debug */,
+				395E9BA12EB7A83E0050F427 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		395E9B9D2EB7A83E0050F427 /* Build configuration list for PBXNativeTarget "RichViewDemo" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				395E9B9E2EB7A83E0050F427 /* Debug */,
+				395E9B9F2EB7A83E0050F427 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		395E9BA22EB7A83E0050F427 /* Build configuration list for PBXNativeTarget "RichViewDemoTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				395E9BA32EB7A83E0050F427 /* Debug */,
+				395E9BA42EB7A83E0050F427 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		395E9BA52EB7A83E0050F427 /* Build configuration list for PBXNativeTarget "RichViewDemoUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				395E9BA62EB7A83E0050F427 /* Debug */,
+				395E9BA72EB7A83E0050F427 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = 395E9B6C2EB7A83D0050F427 /* Project object */;
+}

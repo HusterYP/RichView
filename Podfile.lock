@@ -1,0 +1,16 @@
+PODS:
+  - RichView (0.1.0)
+
+DEPENDENCIES:
+  - RichView (from `./RichView`)
+
+EXTERNAL SOURCES:
+  RichView:
+    :path: "./RichView"
+
+SPEC CHECKSUMS:
+  RichView: a6b8b882e77b7626e4e88e41598b33a4ecf563fe
+
+PODFILE CHECKSUM: 696e358a4935e3421053c9a7220bc2562ca17663
+
+COCOAPODS: 1.16.2
