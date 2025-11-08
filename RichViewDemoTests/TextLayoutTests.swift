@@ -201,7 +201,7 @@ class TextLayoutTests: XCTestCase {
     // MARK: - CoreText Integration Tests
 
     func testTextLayout_CoreTextDataAvailable() {
-        // Should provide CoreText data (CTLine, ascent, descent)
+        // Should provide CoreText data (CTLines, line origins, size)
         let text = TextElement(text: "CoreText")
             .configureStyle { style in
                 style.font = UIFont.systemFont(ofSize: 16)
@@ -214,15 +214,16 @@ class TextLayoutTests: XCTestCase {
         let layout = layoutTree.root as! TextLayout
 
         // Get CoreText data
-        let (ctLine, ascent, descent) = layout.getCoreTextData()
+        let (ctLines, lineOrigins, size) = layout.getCoreTextData()
 
-        XCTAssertNotNil(ctLine, "CTLine should be created")
-        XCTAssertGreaterThan(ascent, 0, "Ascent should be positive")
-        XCTAssertGreaterThan(descent, 0, "Descent should be positive")
+        XCTAssertFalse(ctLines.isEmpty, "Should have at least one CTLine")
+        XCTAssertEqual(ctLines.count, lineOrigins.count, "Lines and origins should match")
+        XCTAssertGreaterThan(size.width, 0, "Size width should be positive")
+        XCTAssertGreaterThan(size.height, 0, "Size height should be positive")
     }
 
     func testTextLayout_AscentAndDescentValues() {
-        // Ascent + descent should approximately equal height
+        // For multi-line text, verify the layout calculates size correctly
         let text = TextElement(text: "Baseline")
             .configureStyle { style in
                 style.font = UIFont.systemFont(ofSize: 16)
@@ -233,11 +234,14 @@ class TextLayoutTests: XCTestCase {
         layoutTree.layout(availableSize: availableSize)
 
         let layout = layoutTree.root as! TextLayout
-        let (_, ascent, descent) = layout.getCoreTextData()
+        let (ctLines, _, size) = layout.getCoreTextData()
 
-        // Height should be close to ascent + descent (may include leading)
-        let typographicHeight = ascent + descent
-        XCTAssertEqual(layout.frame.height, typographicHeight, accuracy: 5, "Height should be close to ascent + descent")
+        // For single line text, should have one line
+        XCTAssertEqual(ctLines.count, 1, "Single line text should have one CTLine")
+
+        // Height should be positive and match the frame height
+        XCTAssertGreaterThan(size.height, 0, "Text height should be positive")
+        XCTAssertEqual(layout.frame.height, size.height, accuracy: 1, "Frame height should match calculated size")
     }
 
     // MARK: - Special Characters Tests
@@ -274,5 +278,52 @@ class TextLayoutTests: XCTestCase {
 
         XCTAssertGreaterThan(layout.frame.width, 0, "Multibyte text should have width")
         XCTAssertGreaterThan(layout.frame.height, 0, "Multibyte text should have height")
+    }
+
+    // MARK: - Multi-line Text Tests
+
+    func testTextLayout_MultiLineText() {
+        // Long text should wrap into multiple lines when width is constrained
+        let longText = "This is a very long text that should definitely wrap into multiple lines when the available width is limited to a small value"
+        let text = TextElement(text: longText)
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: text))
+        let availableSize = CGSize(width: 100, height: 600) // Narrow width
+        layoutTree.layout(availableSize: availableSize)
+
+        let layout = layoutTree.root as! TextLayout
+        let (ctLines, _, _) = layout.getCoreTextData()
+
+        // Should have multiple lines
+        XCTAssertGreaterThan(ctLines.count, 1, "Long text with narrow width should wrap to multiple lines")
+    }
+
+    func testTextLayout_SingleLineVsMultiLine() {
+        // Compare single line (wide) vs multi-line (narrow) layout
+        let text = "Hello World This is a test"
+        let element = TextElement(text: text)
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        // Wide layout - should be single line
+        let layoutTree1 = LayoutTree(elementTree: ElementTree(root: element))
+        layoutTree1.layout(availableSize: CGSize(width: 500, height: 600))
+        let layout1 = layoutTree1.root as! TextLayout
+        let (lines1, _, size1) = layout1.getCoreTextData()
+
+        // Narrow layout - should be multiple lines
+        let layoutTree2 = LayoutTree(elementTree: ElementTree(root: element))
+        layoutTree2.layout(availableSize: CGSize(width: 100, height: 600))
+        let layout2 = layoutTree2.root as! TextLayout
+        let (lines2, _, size2) = layout2.getCoreTextData()
+
+        XCTAssertEqual(lines1.count, 1, "Wide layout should be single line")
+        XCTAssertGreaterThan(lines2.count, 1, "Narrow layout should be multiple lines")
+        XCTAssertGreaterThan(size2.height, size1.height, "Multi-line should be taller")
+        XCTAssertLessThan(size2.width, size1.width, "Multi-line should be narrower")
     }
 }

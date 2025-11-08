@@ -73,7 +73,7 @@ class ViewController: UIViewController {
 
         let paragraph1Style = Style()
         let paragraph1 = BlockElement(style: paragraph1Style)
-        let text1 = TextElement(text: "Hello ")
+        let text1 = TextElement(text: "Hello World, This a large text, with a large word whic is Gooooooooooooooooooooooooooooooooooooooooooooooooogle, the world whould be break")
         paragraph1.addChild(text1)
 
         root.addChild(paragraph1)

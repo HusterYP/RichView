@@ -52,13 +52,13 @@ public final class RenderTree {
 
         case let textLayout as TextLayout:
             // Get CoreText data from TextLayout
-            let (ctLine, ascent, descent) = textLayout.getCoreTextData()
+            let (ctLines, lineOrigins, size) = textLayout.getCoreTextData()
             renderNode = TextRenderNode(
                 frame: textLayout.frame,
                 resolvedStyle: textLayout.resolvedStyle,
-                ctLine: ctLine,
-                ascent: ascent,
-                descent: descent
+                ctLines: ctLines,
+                lineOrigins: lineOrigins,
+                textSize: size
             )
 
         case let attachmentLayout as AttachmentLayout:

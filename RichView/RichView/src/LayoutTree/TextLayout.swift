@@ -20,42 +20,59 @@ public final class TextLayout: LeafLayout {
         return element as! TextElement
     }
 
-    private var ctLine: CTLine?
+    private var ctLines: [CTLine] = []
+    private var lineOrigins: [CGPoint] = []
     private var attributedString: NSAttributedString?
-    private var cachedAscent: CGFloat = 0
-    private var cachedDescent: CGFloat = 0
+    private var calculatedSize: CGSize = .zero
 
     public override func calculateSize(availableWidth: CGFloat) -> CGSize {
         // Create attributed string from text and resolved style
         let attrString = createAttributedString()
         self.attributedString = attrString
 
-        // Create CTLine for single-line text
-        let line = CTLineCreateWithAttributedString(attrString)
-        self.ctLine = line
+        // Use CTFramesetter for multi-line text layout
+        let framesetter = CTFramesetterCreateWithAttributedString(attrString)
 
-        // Get typographic bounds
-        var ascent: CGFloat = 0
-        var descent: CGFloat = 0
-        var leading: CGFloat = 0
-        let width = CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
+        // Calculate the size needed for the text with given width constraint
+        let constraints = CGSize(width: availableWidth, height: .greatestFiniteMagnitude)
+        let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
+            framesetter,
+            CFRangeMake(0, attrString.length),
+            nil,
+            constraints,
+            nil
+        )
 
-        // Cache ascent and descent for rendering
-        self.cachedAscent = ascent
-        self.cachedDescent = descent
+        // Create a path for the text frame
+        let path = CGPath(rect: CGRect(origin: .zero, size: suggestedSize), transform: nil)
+        let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, attrString.length), path, nil)
 
-        let height = ascent + descent + leading
+        // Get lines and their origins
+        guard let lines = CTFrameGetLines(frame) as? [CTLine] else {
+            calculatedSize = .zero
+            return .zero
+        }
 
-        return CGSize(width: CGFloat(width), height: height)
+        self.ctLines = lines
+
+        // Get line origins
+        var origins = [CGPoint](repeating: .zero, count: lines.count)
+        CTFrameGetLineOrigins(frame, CFRangeMake(0, 0), &origins)
+        self.lineOrigins = origins
+
+        // Store the calculated size
+        self.calculatedSize = CGSize(
+            width: ceil(suggestedSize.width),
+            height: ceil(suggestedSize.height)
+        )
+
+        return calculatedSize
     }
 
     /// Get CoreText data for rendering
-    /// - Returns: (ctLine, ascent, descent)
-    public func getCoreTextData() -> (CTLine, CGFloat, CGFloat) {
-        guard let line = ctLine else {
-            fatalError("TextLayout: calculateSize must be called before getCoreTextData")
-        }
-        return (line, cachedAscent, cachedDescent)
+    /// - Returns: (lines, lineOrigins, totalSize)
+    public func getCoreTextData() -> ([CTLine], [CGPoint], CGSize) {
+        return (ctLines, lineOrigins, calculatedSize)
     }
 
     /// Create NSAttributedString from text and resolved style
