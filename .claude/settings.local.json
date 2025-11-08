@@ -5,7 +5,8 @@
       "Bash(xcodebuild:*)",
       "Bash(cat:*)",
       "Bash(pod install)",
-      "Bash(xcrun swiftc:*)"
+      "Bash(xcrun swiftc:*)",
+      "Bash(tree:*)"
     ],
     "deny": [],
     "ask": []
