@@ -6,7 +6,8 @@
       "Bash(cat:*)",
       "Bash(pod install)",
       "Bash(xcrun swiftc:*)",
-      "Bash(tree:*)"
+      "Bash(tree:*)",
+      "Bash(tee:*)"
     ],
     "deny": [],
     "ask": []
