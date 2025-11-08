@@ -72,14 +72,14 @@ class ViewController: UIViewController {
         let root = BlockElement(style: rootStyle)
 
         let paragraph1Style = Style()
-        let paragraph1 = BlockElement(style: paragraph1Style)
+        let paragraph1 = InlineBlockElement(style: paragraph1Style)
 
         let text1 = TextElement(text: "Hello ")
 
         let boldStyle = Style()
         boldStyle.font = UIFont.boldSystemFont(ofSize: 16)
-        let boldInline = InlineBlockElement(style: boldStyle)
-        boldInline.addChild(TextElement(text: "world world world world world world world world world world world"))
+        let boldInline = InlineElement(style: boldStyle)
+        boldInline.addChild(TextElement(text: "world world world world world world world world world world world world "))
 
         let text2 = TextElement(text: "!")
 

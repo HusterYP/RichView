@@ -30,20 +30,38 @@ public final class InlineBlockLayout: ContainerLayout {
         let paddingTop = resolvedStyle.paddingTop ?? 0
         let paddingBottom = resolvedStyle.paddingBottom ?? 0
 
+        // Calculate content width for initial grouping
+        let contentWidth = availableWidth - paddingLeft - paddingRight
+
+        // Group children into block and inline groups first
+        layoutGroups = groupChildren()
+
+        // Create merged text layouts for inline groups
+        mergedTextLayouts = createMergedTextLayouts(contentWidth: contentWidth)
+
         // Check for explicit dimensions
         let width: CGFloat
         if let explicitWidth = resolvedStyle.width {
             width = explicitWidth
         } else {
-            // Calculate width from content
+            // Calculate width from groups (not individual children)
             var maxChildWidth: CGFloat = 0
-            let contentWidth = availableWidth - paddingLeft - paddingRight
+            var mergedLayoutIndex = 0
 
-            for child in children {
-                let childMarginLeft = child.resolvedStyle.marginLeft ?? 0
-                let childMarginRight = child.resolvedStyle.marginRight ?? 0
-                let childSize = child.calculateSize(availableWidth: contentWidth)
-                maxChildWidth = max(maxChildWidth, childSize.width + childMarginLeft + childMarginRight)
+            for group in layoutGroups {
+                if group.count == 1 && !isInlineElement(group[0].element) {
+                    // Single block-level child
+                    let child = group[0]
+                    let childMarginLeft = child.resolvedStyle.marginLeft ?? 0
+                    let childMarginRight = child.resolvedStyle.marginRight ?? 0
+                    let childSize = child.calculateSize(availableWidth: contentWidth)
+                    maxChildWidth = max(maxChildWidth, childSize.width + childMarginLeft + childMarginRight)
+                } else {
+                    // Inline children - use merged text layout width
+                    let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                    mergedLayoutIndex += 1
+                    maxChildWidth = max(maxChildWidth, mergedLayout.size.width)
+                }
             }
 
             width = maxChildWidth + paddingLeft + paddingRight
@@ -53,13 +71,6 @@ public final class InlineBlockLayout: ContainerLayout {
         if let explicitHeight = resolvedStyle.height {
             height = explicitHeight
         } else {
-            // Group children into block and inline groups
-            let contentWidth = width - paddingLeft - paddingRight
-            layoutGroups = groupChildren()
-
-            // Create merged text layouts for inline groups
-            mergedTextLayouts = createMergedTextLayouts(contentWidth: contentWidth)
-
             // Calculate height from groups
             var totalHeight = paddingTop + paddingBottom
             var mergedLayoutIndex = 0
@@ -130,15 +141,15 @@ public final class InlineBlockLayout: ContainerLayout {
                 let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
                 mergedLayoutIndex += 1
 
-                // Update frames for all text children in this group to share the merged layout frame
+                // Update frames for all children in this group to share the merged layout frame
+                // Need to recursively set frames for InlineLayout children
                 for child in group {
-                    child.frame = CGRect(
+                    setMergedLayoutFrame(for: child, frame: CGRect(
                         x: frame.minX + paddingLeft,
                         y: currentY,
                         width: mergedLayout.size.width,
                         height: mergedLayout.size.height
-                    )
-                    child.performLayout(availableSize: mergedLayout.size)
+                    ), mergedSize: mergedLayout.size)
                 }
 
                 currentY += mergedLayout.size.height
@@ -176,8 +187,9 @@ public final class InlineBlockLayout: ContainerLayout {
 
     /// Check if an element should be treated as inline
     private func isInlineElement(_ element: Element) -> Bool {
-        // TextElement and AttachmentElement are inline by default
-        return element is TextElement || element is AttachmentElement
+        // TextElement, AttachmentElement, and InlineElement are inline
+        // InlineElement should also be treated as inline within InlineBlockElement
+        return element is TextElement || element is AttachmentElement || element is InlineElement
     }
 
     /// Create merged text layouts for inline groups
@@ -191,21 +203,13 @@ public final class InlineBlockLayout: ContainerLayout {
             }
 
             // Merge all text elements in this group into one attributed string
+            // Need to recursively collect TextLayouts from InlineElement
             let mergedAttrString = NSMutableAttributedString()
             var textLayoutMapping: [(range: NSRange, layout: TextLayout)] = []
 
             for layout in group {
-                guard let textLayout = layout as? TextLayout else { continue }
-
-                let startLength = mergedAttrString.length
-
-                // Get attributed string from text layout
-                let textElement = layout.element as! TextElement
-                let attrString = createAttributedString(for: textElement, style: layout.resolvedStyle)
-                mergedAttrString.append(attrString)
-
-                let range = NSRange(location: startLength, length: attrString.length)
-                textLayoutMapping.append((range: range, layout: textLayout))
+                // Recursively collect all TextLayouts
+                collectTextLayouts(from: layout, into: &textLayoutMapping, mergedString: mergedAttrString)
             }
 
             // Calculate layout for merged text
@@ -245,6 +249,40 @@ public final class InlineBlockLayout: ContainerLayout {
         }
 
         return layouts
+    }
+
+    /// Recursively collect TextLayouts from a layout and its children
+    private func collectTextLayouts(from layout: Layout, into mapping: inout [(range: NSRange, layout: TextLayout)], mergedString: NSMutableAttributedString) {
+        if let textLayout = layout as? TextLayout {
+            // Direct TextLayout
+            let startLength = mergedString.length
+            let textElement = layout.element as! TextElement
+            let attrString = createAttributedString(for: textElement, style: layout.resolvedStyle)
+            mergedString.append(attrString)
+
+            let range = NSRange(location: startLength, length: attrString.length)
+            mapping.append((range: range, layout: textLayout))
+        } else if layout is InlineLayout {
+            // InlineLayout: recursively collect from children
+            for child in layout.children {
+                collectTextLayouts(from: child, into: &mapping, mergedString: mergedString)
+            }
+        }
+    }
+
+    /// Recursively set frame for a layout and its children (for merged text flow)
+    private func setMergedLayoutFrame(for layout: Layout, frame: CGRect, mergedSize: CGSize) {
+        layout.frame = frame
+
+        if layout is TextLayout {
+            // TextLayout: just call performLayout
+            layout.performLayout(availableSize: mergedSize)
+        } else if layout is InlineLayout {
+            // InlineLayout: recursively set frames for children
+            for child in layout.children {
+                setMergedLayoutFrame(for: child, frame: frame, mergedSize: mergedSize)
+            }
+        }
     }
 
     /// Create attributed string for a text element
