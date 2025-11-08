@@ -377,4 +377,106 @@ class BlockLayoutTests: XCTestCase {
         // Parent height: paddingTop + marginTop + height + marginBottom + paddingBottom
         XCTAssertEqual(parentLayout.frame.height, 108, "Parent height should be 108 (20 + 5 + 50 + 8 + 25)")
     }
+
+    // MARK: - Inline Text Flow Tests
+
+    func testBlockLayout_MultipleInlineTextChildren() {
+        // Multiple text elements should flow inline within a block
+        let text1 = TextElement(text: "Hello")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let text2 = TextElement(text: " World")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let block = BlockElement()
+            .with(children: [text1, text2])
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let text1Layout = blockLayout.children[0]
+        let text2Layout = blockLayout.children[1]
+
+        // Both texts should be on the same line (same Y position)
+        XCTAssertEqual(text1Layout.frame.origin.y, text2Layout.frame.origin.y, "Text elements should be on the same line")
+
+        // Second text should be positioned after the first
+        XCTAssertGreaterThan(text2Layout.frame.origin.x, text1Layout.frame.maxX - 1, "Second text should be after first text")
+    }
+
+    func testBlockLayout_InlineTextWrapping() {
+        // Long inline text should wrap to multiple lines
+        let text1 = TextElement(text: "This is a very long text that should wrap to the next line")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let text2 = TextElement(text: " and this continues on")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let block = BlockElement()
+            .with(children: [text1, text2])
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 100, height: 600) // Narrow width to force wrapping
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+
+        // Block height should be greater than single line height (indicating wrapping occurred)
+        XCTAssertGreaterThan(blockLayout.frame.height, 20, "Block should be taller due to text wrapping")
+    }
+
+    func testBlockLayout_MixedBlockAndInlineChildren() {
+        // Mix of block and inline children
+        let text1 = TextElement(text: "Inline text 1")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let text2 = TextElement(text: " Inline text 2")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let innerBlock = BlockElement()
+            .configureStyle { style in
+                style.height = 50
+            }
+
+        let text3 = TextElement(text: "Inline text 3")
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        let block = BlockElement()
+            .with(children: [text1, text2, innerBlock, text3])
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let text1Layout = blockLayout.children[0]
+        let text2Layout = blockLayout.children[1]
+        let innerBlockLayout = blockLayout.children[2]
+        let text3Layout = blockLayout.children[3]
+
+        // text1 and text2 should be on same line (inline group)
+        XCTAssertEqual(text1Layout.frame.origin.y, text2Layout.frame.origin.y, "Inline texts should be on same line")
+
+        // innerBlock should be below the inline texts (new line, block element)
+        XCTAssertGreaterThan(innerBlockLayout.frame.origin.y, text1Layout.frame.maxY - 1, "Block should be below inline texts")
+
+        // text3 should be below innerBlock (new line after block)
+        XCTAssertGreaterThan(text3Layout.frame.origin.y, innerBlockLayout.frame.maxY - 1, "Text after block should be below block")
+    }
 }

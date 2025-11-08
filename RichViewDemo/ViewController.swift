@@ -73,8 +73,21 @@ class ViewController: UIViewController {
 
         let paragraph1Style = Style()
         let paragraph1 = BlockElement(style: paragraph1Style)
-        let text1 = TextElement(text: "Hello World, This a large text, with a large word whic is Gooooooooooooooooooooooooooooooooooooooooooooooooogle, the world whould be break")
-        paragraph1.addChild(text1)
+
+        do {
+            let textStyle1 = Style()
+            textStyle1.fontStyle = .italic
+            textStyle1.textDecoration = .lineThrough
+            let text1 = TextElement(text: "Hello World", style: textStyle1)
+            paragraph1.addChild(text1)
+        }
+
+        do {
+            let textStyle1 = Style()
+            textStyle1.textDecoration = .underline
+            let text1 = TextElement(text: "这是一个新行", style: textStyle1)
+            paragraph1.addChild(text1)
+        }
 
         root.addChild(paragraph1)
         return ElementTree(root: root)
