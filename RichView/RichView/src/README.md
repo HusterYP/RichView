@@ -4,10 +4,12 @@
 
 ```
 RichView/RichView/src/
-├── Common/              # 公共组件
+├── RichView.swift       # 🎨 富文本渲染视图 (主要公共 API)
+│
+├── Common/              # 🔧 公共组件
 │   └── Style.swift     # 样式定义(继承规则、盒模型等)
 │
-├── ElementTree/        # 元素树(语义结构)
+├── ElementTree/        # 🌲 元素树(语义结构)
 │   ├── Element.swift              # Element协议和基类
 │   ├── ElementTree.swift          # 元素树容器
 │   ├── BlockElement.swift         # 块级元素
@@ -16,17 +18,35 @@ RichView/RichView/src/
 │   ├── TextElement.swift          # 文本元素
 │   └── AttachmentElement.swift    # 附件元素
 │
-└── LayoutTree/         # 布局树(布局计算)
-    ├── Layout.swift               # Layout协议和基类
-    ├── LayoutTree.swift           # 布局树容器
-    ├── BlockLayout.swift          # 块级布局(display: block)
-    ├── InlineBlockLayout.swift    # 内联块级布局(display: inline-block)
-    ├── InlineLayout.swift         # 内联布局(display: inline)
-    ├── TextLayout.swift           # 文本布局(CoreText)
-    └── AttachmentLayout.swift     # 附件布局
+├── LayoutTree/         # 📐 布局树(布局计算)
+│   ├── Layout.swift               # Layout协议和基类
+│   ├── LayoutTree.swift           # 布局树容器
+│   ├── BlockLayout.swift          # 块级布局(display: block)
+│   ├── InlineBlockLayout.swift    # 内联块级布局(display: inline-block)
+│   ├── InlineLayout.swift         # 内联布局(display: inline)
+│   ├── TextLayout.swift           # 文本布局(CoreText)
+│   └── AttachmentLayout.swift     # 附件布局
+│
+└── RenderTree/         # 🎨 渲染树(渲染绘制)
+    ├── RenderNode.swift           # RenderNode协议和基类
+    ├── RenderTree.swift           # 渲染树容器
+    ├── BlockRenderNode.swift      # 块级元素渲染
+    ├── InlineBlockRenderNode.swift    # 内联块级元素渲染
+    ├── InlineRenderNode.swift     # 内联元素渲染
+    ├── TextRenderNode.swift       # 文本渲染(CoreText)
+    └── AttachmentRenderNode.swift # 附件渲染
 ```
 
 ## 模块说明
+
+### 🎨 RichView - 主要公共 API
+
+#### RichView.swift
+RichView 是用户直接使用的富文本渲染视图,封装了完整的渲染流程:
+- **公共接口**: 简单易用的 API
+- **子线程布局**: `layout(_:)` 方法可在后台线程调用
+- **自动渲染**: 自动处理坐标系转换和渲染流程
+- **Auto Layout**: 支持 intrinsicContentSize
 
 ### 📦 Common - 公共模块
 
@@ -75,10 +95,7 @@ RichView/RichView/src/
 - `Layout` 协议: 所有布局节点的基础接口
   - `calculateSize(availableWidth:)`: 计算尺寸
   - `performLayout(availableSize:)`: 执行布局
-  - `render(in:)`: 渲染到图形上下文
 - `ContainerLayout`: 容器布局基类
-  - 背景渲染(`renderBackground`)
-  - 边框渲染(`renderBorder`)
   - 内容区域计算(`contentRect`)
 - `LeafLayout`: 叶子布局基类
 
@@ -86,7 +103,6 @@ RichView/RichView/src/
 布局树容器,提供:
 - ElementTree → LayoutTree 转换
 - 布局计算(`layout(availableSize:)`)
-- 渲染输出(`render(in:)`)
 - 调试信息(`description`)
 
 #### 布局实现
@@ -96,8 +112,35 @@ RichView/RichView/src/
 | BlockLayout.swift | `BlockLayout` | `display: block` | 独占一行,垂直堆叠子元素 |
 | InlineBlockLayout.swift | `InlineBlockLayout` | `display: inline-block` | 不独占行,内部垂直堆叠 |
 | InlineLayout.swift | `InlineLayout` | `display: inline` | 流式布局,自动换行 |
-| TextLayout.swift | `TextLayout` | - | 使用 CoreText 测量和渲染文本 |
+| TextLayout.swift | `TextLayout` | - | 使用 CoreText 测量文本 |
 | AttachmentLayout.swift | `AttachmentLayout` | - | 嵌入自定义内容 |
+
+### 🎨 RenderTree - 渲染树模块
+
+负责接收 LayoutTree 的布局结果进行实际绘制。
+
+#### RenderNode.swift
+- `RenderNode` 协议: 所有渲染节点的公共接口
+- `ContainerRenderNode`: 容器渲染节点基类
+  - 背景渲染 (`renderBackground`)
+  - 边框渲染 (`renderBorder`)
+- `LeafRenderNode`: 叶子渲染节点基类
+
+#### RenderTree.swift
+渲染树容器,提供:
+- LayoutTree → RenderTree 转换
+- 渲染输出 (`render(in:)`)
+- 调试信息 (`description`)
+
+#### 渲染实现
+
+| 文件 | 类 | 说明 |
+|------|-----|------|
+| BlockRenderNode.swift | `BlockRenderNode` | 块级元素渲染 |
+| InlineBlockRenderNode.swift | `InlineBlockRenderNode` | 内联块级元素渲染 |
+| InlineRenderNode.swift | `InlineRenderNode` | 内联元素渲染 |
+| TextRenderNode.swift | `TextRenderNode` | 文本渲染 (CoreText) |
+| AttachmentRenderNode.swift | `AttachmentRenderNode` | 附件渲染 (图片/View) |
 
 ## 数据流
 
@@ -119,6 +162,12 @@ RichView/RichView/src/
 执行布局 layout(availableSize:)
     ├─ calculateSize() - 计算每个节点尺寸
     └─ performLayout() - 计算每个节点位置
+    ↓
+生成 RenderTree (渲染准备)
+    ├─ BlockRenderNode
+    ├─ InlineRenderNode
+    ├─ TextRenderNode
+    └─ AttachmentRenderNode
     ↓
 渲染 render(in: context)
     ├─ CoreText - 文本渲染
@@ -153,14 +202,32 @@ root.addChild(paragraph)
 
 let elementTree = ElementTree(root: root)
 
-// 2. 生成 LayoutTree (布局计算)
-let layoutTree = LayoutTree(elementTree: elementTree)
+// 2. 使用 RichView 渲染 (推荐)
+let richView = RichView()
+richView.elementTree = elementTree
 
-// 3. 执行布局
+// 执行布局
+let size = richView.layout(view.bounds.width)
+
+// 设置 frame 并添加到视图
+richView.frame = CGRect(x: 0, y: 0, width: view.bounds.width, height: size.height)
+view.addSubview(richView)
+
+// 3. 或者手动使用 LayoutTree + RenderTree (高级用法)
+let layoutTree = LayoutTree(elementTree: elementTree)
 layoutTree.layout(availableSize: CGSize(width: 375, height: .greatestFiniteMagnitude))
 
-// 4. 渲染
+let renderTree = RenderTree(layoutTree: layoutTree)
+
+// 4. 在自定义 UIView 中渲染
 class MyRenderView: UIView {
+    let renderTree: RenderTree
+
+    init(renderTree: RenderTree) {
+        self.renderTree = renderTree
+        super.init(frame: .zero)
+    }
+
     override func draw(_ rect: CGRect) {
         guard let context = UIGraphicsGetCurrentContext() else { return }
 
@@ -168,7 +235,7 @@ class MyRenderView: UIView {
         context.translateBy(x: 0, y: bounds.height)
         context.scaleBy(x: 1.0, y: -1.0)
 
-        layoutTree.render(in: context)
+        renderTree.render(in: context)
     }
 }
 ```
@@ -177,7 +244,9 @@ class MyRenderView: UIView {
 
 ### 1. 分离关注点(Separation of Concerns)
 - **ElementTree**: 只关心语义结构和样式定义
-- **LayoutTree**: 只关心布局计算和渲染
+- **LayoutTree**: 只关心布局计算
+- **RenderTree**: 只关心渲染绘制
+- **RichView**: 封装完整流程的用户接口
 - **Style**: 样式定义和继承规则
 
 ### 2. 单一职责(Single Responsibility)

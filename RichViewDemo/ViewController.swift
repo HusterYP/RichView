@@ -42,28 +42,27 @@ class ViewController: UIViewController {
         }
     }
 
-    // MARK: - LayoutTree Demo
+    // MARK: - RichView Demo
 
     func demoLayoutTree() {
         // Create an ElementTree
         let elementTree = createSampleTree()
 
-        // Create LayoutTree from ElementTree
-        let layoutTree = LayoutTree(elementTree: elementTree)
+        // Create RichView (the main rendering component)
+        let richView = RichView()
+        richView.elementTree = elementTree
 
-        // Calculate layout with available width
-        let availableSize = CGSize(width: view.bounds.width, height: .greatestFiniteMagnitude)
-        layoutTree.layout(availableSize: availableSize)
+        // Layout the rich view with available width
+        let size = richView.layout(view.bounds.width)
 
-        // Print layout tree structure
-        print("\n\n=== LayoutTree Demo ===")
-        print(layoutTree.description)
+        // Set frame
+        richView.frame = CGRect(x: 0, y: 100, width: view.bounds.width, height: size.height)
+        richView.backgroundColor = .white
 
-        // Create a custom view to render the layout
-        let renderView = LayoutRenderView(layoutTree: layoutTree)
-        renderView.frame = CGRect(x: 0, y: 100, width: view.bounds.width, height: 600)
-        renderView.backgroundColor = .white
-        view.addSubview(renderView)
+        print("\n\n=== RichView Demo ===")
+        print("Calculated size: \(size)")
+
+        view.addSubview(richView)
     }
 
     func createSampleTree() -> ElementTree {
@@ -163,36 +162,6 @@ class ViewController: UIViewController {
         root.addChild(paragraph4)
 
         return ElementTree(root: root)
-    }
-}
-
-// MARK: - Layout Render View
-
-/// Custom view that renders a LayoutTree using CoreGraphics
-class LayoutRenderView: UIView {
-
-    let layoutTree: LayoutTree
-
-    init(layoutTree: LayoutTree) {
-        self.layoutTree = layoutTree
-        super.init(frame: .zero)
-        backgroundColor = .white
-    }
-
-    required init?(coder: NSCoder) {
-        fatalError("init(coder:) has not been implemented")
-    }
-
-    override func draw(_ rect: CGRect) {
-        guard let context = UIGraphicsGetCurrentContext() else { return }
-
-        // CoreText uses a coordinate system where the origin is at the bottom-left
-        // We need to flip it to match UIKit (top-left origin)
-        context.translateBy(x: 0, y: bounds.height)
-        context.scaleBy(x: 1.0, y: -1.0)
-
-        // Render the layout tree
-        layoutTree.render(in: context)
     }
 }
 

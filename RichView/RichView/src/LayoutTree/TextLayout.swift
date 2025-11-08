@@ -22,6 +22,8 @@ public final class TextLayout: LeafLayout {
 
     private var ctLine: CTLine?
     private var attributedString: NSAttributedString?
+    private var cachedAscent: CGFloat = 0
+    private var cachedDescent: CGFloat = 0
 
     public override func calculateSize(availableWidth: CGFloat) -> CGSize {
         // Create attributed string from text and resolved style
@@ -38,30 +40,22 @@ public final class TextLayout: LeafLayout {
         var leading: CGFloat = 0
         let width = CTLineGetTypographicBounds(line, &ascent, &descent, &leading)
 
+        // Cache ascent and descent for rendering
+        self.cachedAscent = ascent
+        self.cachedDescent = descent
+
         let height = ascent + descent + leading
 
         return CGSize(width: CGFloat(width), height: height)
     }
 
-    public override func render(in context: CGContext) {
-        guard let line = ctLine else { return }
-
-        context.saveGState()
-
-        // Set text position (baseline position)
-        // CoreText uses baseline as reference point
-        var ascent: CGFloat = 0
-        var descent: CGFloat = 0
-        CTLineGetTypographicBounds(line, &ascent, &descent, nil)
-
-        let baselineY = frame.minY + ascent
-
-        context.textPosition = CGPoint(x: frame.minX, y: baselineY)
-
-        // Draw the line
-        CTLineDraw(line, context)
-
-        context.restoreGState()
+    /// Get CoreText data for rendering
+    /// - Returns: (ctLine, ascent, descent)
+    public func getCoreTextData() -> (CTLine, CGFloat, CGFloat) {
+        guard let line = ctLine else {
+            fatalError("TextLayout: calculateSize must be called before getCoreTextData")
+        }
+        return (line, cachedAscent, cachedDescent)
     }
 
     /// Create NSAttributedString from text and resolved style
