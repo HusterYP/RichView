@@ -24,8 +24,10 @@ public protocol RenderNode: AnyObject {
     var children: [RenderNode] { get }
 
     /// Render this node to a graphics context
-    /// - Parameter context: The graphics context to render to
-    func render(in context: CGContext)
+    /// - Parameters:
+    ///   - context: The graphics context to render to
+    ///   - containerHeight: The height of the root container (for coordinate transformation)
+    func render(in context: CGContext, containerHeight: CGFloat)
 }
 
 /// Base class for container render nodes
@@ -40,7 +42,7 @@ open class ContainerRenderNode: RenderNode {
         self.resolvedStyle = resolvedStyle
     }
 
-    open func render(in context: CGContext) {
+    open func render(in context: CGContext, containerHeight: CGFloat) {
         // Render background
         renderBackground(in: context)
 
@@ -49,7 +51,7 @@ open class ContainerRenderNode: RenderNode {
 
         // Render children
         for child in children {
-            child.render(in: context)
+            child.render(in: context, containerHeight: containerHeight)
         }
     }
 
@@ -107,7 +109,7 @@ open class LeafRenderNode: RenderNode {
         self.resolvedStyle = resolvedStyle
     }
 
-    open func render(in context: CGContext) {
+    open func render(in context: CGContext, containerHeight: CGFloat) {
         fatalError("Subclasses must override render")
     }
 }

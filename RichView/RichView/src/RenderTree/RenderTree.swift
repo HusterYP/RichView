@@ -32,7 +32,8 @@ public final class RenderTree {
     /// Render the entire tree to a graphics context
     /// - Parameter context: The graphics context to render to
     public func render(in context: CGContext) {
-        root.render(in: context)
+        let containerHeight = root.frame.height
+        root.render(in: context, containerHeight: containerHeight)
     }
 
     /// Create a render node from a layout node

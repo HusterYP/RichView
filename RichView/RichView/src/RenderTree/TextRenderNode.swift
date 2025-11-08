@@ -22,12 +22,24 @@ public final class TextRenderNode: LeafRenderNode {
         super.init(frame: frame, resolvedStyle: resolvedStyle)
     }
 
-    public override func render(in context: CGContext) {
+    public override func render(in context: CGContext, containerHeight: CGFloat) {
         context.saveGState()
 
         // Set text position (baseline position)
-        // CoreText uses baseline as reference point
-        let baselineY = frame.minY + ascent
+        //
+        // COORDINATE SYSTEM TRANSFORMATION:
+        // Layout calculates frame in UIKit coordinates (origin top-left, Y down)
+        // RichView.draw() applies transformation:
+        //   context.translateBy(x: 0, y: bounds.height)
+        //   context.scaleBy(x: 1.0, y: -1.0)
+        // Combined effect: user point (x, y) → device point (x, bounds.height - y)
+        //
+        // To position baseline correctly:
+        // - In UIKit coords: baseline is at frame.minY + ascent
+        // - To draw at this device-Y position, we need user-Y where:
+        //   containerHeight - user-Y = frame.minY + ascent
+        // - Therefore: user-Y = containerHeight - frame.minY - ascent
+        let baselineY = containerHeight - frame.minY - ascent
 
         context.textPosition = CGPoint(x: frame.minX, y: baselineY)
 

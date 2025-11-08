@@ -46,7 +46,7 @@ class ViewController: UIViewController {
 
     func demoLayoutTree() {
         // Create an ElementTree
-        let elementTree = createSampleTree()
+        let elementTree = createSampleTreeV2()
 
         // Create RichView (the main rendering component)
         let richView = RichView()
@@ -57,12 +57,27 @@ class ViewController: UIViewController {
 
         // Set frame
         richView.frame = CGRect(x: 0, y: 100, width: view.bounds.width, height: size.height)
-        richView.backgroundColor = .white
+        richView.backgroundColor = .red
 
         print("\n\n=== RichView Demo ===")
         print("Calculated size: \(size)")
 
         view.addSubview(richView)
+    }
+
+    func createSampleTreeV2() -> ElementTree {
+        let rootStyle = Style()
+        rootStyle.font = UIFont.systemFont(ofSize: 16)
+        rootStyle.color = .black
+        let root = BlockElement(style: rootStyle)
+
+        let paragraph1Style = Style()
+        let paragraph1 = BlockElement(style: paragraph1Style)
+        let text1 = TextElement(text: "Hello ")
+        paragraph1.addChild(text1)
+
+        root.addChild(paragraph1)
+        return ElementTree(root: root)
     }
 
     func createSampleTree() -> ElementTree {

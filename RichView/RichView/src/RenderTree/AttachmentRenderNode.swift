@@ -17,7 +17,7 @@ public final class AttachmentRenderNode: LeafRenderNode {
         super.init(frame: frame, resolvedStyle: resolvedStyle)
     }
 
-    public override func render(in context: CGContext) {
+    public override func render(in context: CGContext, containerHeight: CGFloat) {
         // For image attachments, render the image
         if let imageAttachment = attachment as? ImageAttachment {
             context.saveGState()
