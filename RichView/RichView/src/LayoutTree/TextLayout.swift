@@ -24,8 +24,14 @@ public final class TextLayout: LeafLayout {
     private var lineOrigins: [CGPoint] = []
     private var attributedString: NSAttributedString?
     private var calculatedSize: CGSize = .zero
+    private var useMergedLayout: Bool = false
 
     public override func calculateSize(availableWidth: CGFloat) -> CGSize {
+        // If already using merged layout from BlockLayout, return cached size
+        if useMergedLayout {
+            return calculatedSize
+        }
+
         // Create attributed string from text and resolved style
         let attrString = createAttributedString()
         self.attributedString = attrString
@@ -67,6 +73,18 @@ public final class TextLayout: LeafLayout {
         )
 
         return calculatedSize
+    }
+
+    /// Set merged layout data from BlockLayout for inline text flow
+    /// - Parameters:
+    ///   - lines: The merged CTLines
+    ///   - lineOrigins: Line origin points
+    ///   - size: Total size of merged layout
+    public func setMergedLayoutData(lines: [CTLine], lineOrigins: [CGPoint], size: CGSize) {
+        self.ctLines = lines
+        self.lineOrigins = lineOrigins
+        self.calculatedSize = size
+        self.useMergedLayout = true
     }
 
     /// Get CoreText data for rendering

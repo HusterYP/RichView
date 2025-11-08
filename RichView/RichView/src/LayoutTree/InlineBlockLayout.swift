@@ -17,6 +17,12 @@ import UIKit
 /// - Wraps to next line if doesn't fit
 public final class InlineBlockLayout: ContainerLayout {
 
+    /// Groups of children for layout - each group is either a single block child or merged inline content
+    private var layoutGroups: [[Layout]] = []
+
+    /// Merged text layout for inline text groups (created on demand)
+    private var mergedTextLayouts: [MergedTextLayout] = []
+
     public override func calculateSize(availableWidth: CGFloat) -> CGSize {
         // Get padding
         let paddingLeft = resolvedStyle.paddingLeft ?? 0
@@ -47,20 +53,34 @@ public final class InlineBlockLayout: ContainerLayout {
         if let explicitHeight = resolvedStyle.height {
             height = explicitHeight
         } else {
-            // Calculate height from children (similar to block)
-            var totalHeight = paddingTop + paddingBottom
-
+            // Group children into block and inline groups
             let contentWidth = width - paddingLeft - paddingRight
-            for child in children {
-                let childMarginTop = child.resolvedStyle.marginTop ?? 0
-                let childMarginBottom = child.resolvedStyle.marginBottom ?? 0
+            layoutGroups = groupChildren()
 
-                totalHeight += childMarginTop
+            // Create merged text layouts for inline groups
+            mergedTextLayouts = createMergedTextLayouts(contentWidth: contentWidth)
 
-                let childSize = child.calculateSize(availableWidth: contentWidth)
-                totalHeight += childSize.height
+            // Calculate height from groups
+            var totalHeight = paddingTop + paddingBottom
+            var mergedLayoutIndex = 0
 
-                totalHeight += childMarginBottom
+            for group in layoutGroups {
+                if group.count == 1 && !isInlineElement(group[0].element) {
+                    // Single block-level child
+                    let child = group[0]
+                    let childMarginTop = child.resolvedStyle.marginTop ?? 0
+                    let childMarginBottom = child.resolvedStyle.marginBottom ?? 0
+
+                    totalHeight += childMarginTop
+                    let childSize = child.calculateSize(availableWidth: contentWidth)
+                    totalHeight += childSize.height
+                    totalHeight += childMarginBottom
+                } else {
+                    // Inline children - use merged text layout
+                    let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                    mergedLayoutIndex += 1
+                    totalHeight += mergedLayout.size.height
+                }
             }
 
             height = totalHeight
@@ -78,29 +98,191 @@ public final class InlineBlockLayout: ContainerLayout {
         // Calculate content width
         let contentWidth = availableSize.width - paddingLeft - paddingRight
 
-        // Start position for children
+        // Start position for groups
         var currentY = frame.minY + paddingTop
+        var mergedLayoutIndex = 0
 
-        // Layout children vertically (internal layout is like block)
+        // Layout each group
+        for group in layoutGroups {
+            if group.count == 1 && !isInlineElement(group[0].element) {
+                // Single block-level child
+                let child = group[0]
+                let childMarginTop = child.resolvedStyle.marginTop ?? 0
+                let childMarginBottom = child.resolvedStyle.marginBottom ?? 0
+                let childMarginLeft = child.resolvedStyle.marginLeft ?? 0
+
+                currentY += childMarginTop
+
+                let childSize = child.calculateSize(availableWidth: contentWidth)
+
+                child.frame = CGRect(
+                    x: frame.minX + paddingLeft + childMarginLeft,
+                    y: currentY,
+                    width: childSize.width,
+                    height: childSize.height
+                )
+
+                child.performLayout(availableSize: childSize)
+
+                currentY += childSize.height + childMarginBottom
+            } else {
+                // Inline children - layout using merged text layout
+                let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                mergedLayoutIndex += 1
+
+                // Update frames for all text children in this group to share the merged layout frame
+                for child in group {
+                    child.frame = CGRect(
+                        x: frame.minX + paddingLeft,
+                        y: currentY,
+                        width: mergedLayout.size.width,
+                        height: mergedLayout.size.height
+                    )
+                    child.performLayout(availableSize: mergedLayout.size)
+                }
+
+                currentY += mergedLayout.size.height
+            }
+        }
+    }
+
+    /// Group consecutive inline children together, separate block children
+    private func groupChildren() -> [[Layout]] {
+        var groups: [[Layout]] = []
+        var currentInlineGroup: [Layout] = []
+
         for child in children {
-            let childMarginTop = child.resolvedStyle.marginTop ?? 0
-            let childMarginBottom = child.resolvedStyle.marginBottom ?? 0
-            let childMarginLeft = child.resolvedStyle.marginLeft ?? 0
+            if isInlineElement(child.element) {
+                // Add to current inline group
+                currentInlineGroup.append(child)
+            } else {
+                // Block element - flush current inline group if any
+                if !currentInlineGroup.isEmpty {
+                    groups.append(currentInlineGroup)
+                    currentInlineGroup = []
+                }
+                // Add block element as its own group
+                groups.append([child])
+            }
+        }
 
-            currentY += childMarginTop
+        // Flush remaining inline group
+        if !currentInlineGroup.isEmpty {
+            groups.append(currentInlineGroup)
+        }
 
-            let childSize = child.calculateSize(availableWidth: contentWidth)
+        return groups
+    }
 
-            child.frame = CGRect(
-                x: frame.minX + paddingLeft + childMarginLeft,
-                y: currentY,
-                width: childSize.width,
-                height: childSize.height
+    /// Check if an element should be treated as inline
+    private func isInlineElement(_ element: Element) -> Bool {
+        // TextElement and AttachmentElement are inline by default
+        return element is TextElement || element is AttachmentElement
+    }
+
+    /// Create merged text layouts for inline groups
+    private func createMergedTextLayouts(contentWidth: CGFloat) -> [MergedTextLayout] {
+        var layouts: [MergedTextLayout] = []
+
+        for group in layoutGroups {
+            // Only process inline groups
+            if group.isEmpty || (group.count == 1 && !isInlineElement(group[0].element)) {
+                continue
+            }
+
+            // Merge all text elements in this group into one attributed string
+            let mergedAttrString = NSMutableAttributedString()
+            var textLayoutMapping: [(range: NSRange, layout: TextLayout)] = []
+
+            for layout in group {
+                guard let textLayout = layout as? TextLayout else { continue }
+
+                let startLength = mergedAttrString.length
+
+                // Get attributed string from text layout
+                let textElement = layout.element as! TextElement
+                let attrString = createAttributedString(for: textElement, style: layout.resolvedStyle)
+                mergedAttrString.append(attrString)
+
+                let range = NSRange(location: startLength, length: attrString.length)
+                textLayoutMapping.append((range: range, layout: textLayout))
+            }
+
+            // Calculate layout for merged text
+            let framesetter = CTFramesetterCreateWithAttributedString(mergedAttrString)
+            let constraints = CGSize(width: contentWidth, height: .greatestFiniteMagnitude)
+            let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
+                framesetter,
+                CFRangeMake(0, mergedAttrString.length),
+                nil,
+                constraints,
+                nil
             )
 
-            child.performLayout(availableSize: childSize)
+            let path = CGPath(rect: CGRect(origin: .zero, size: suggestedSize), transform: nil)
+            let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, mergedAttrString.length), path, nil)
 
-            currentY += childSize.height + childMarginBottom
+            guard let lines = CTFrameGetLines(frame) as? [CTLine] else {
+                continue
+            }
+
+            var origins = [CGPoint](repeating: .zero, count: lines.count)
+            CTFrameGetLineOrigins(frame, CFRangeMake(0, 0), &origins)
+
+            let size = CGSize(width: ceil(suggestedSize.width), height: ceil(suggestedSize.height))
+
+            // Store merged layout data in each TextLayout
+            for (_, textLayout) in textLayoutMapping {
+                textLayout.setMergedLayoutData(lines: lines, lineOrigins: origins, size: size)
+            }
+
+            layouts.append(MergedTextLayout(
+                lines: lines,
+                lineOrigins: origins,
+                size: size,
+                attributedString: mergedAttrString
+            ))
         }
+
+        return layouts
+    }
+
+    /// Create attributed string for a text element
+    private func createAttributedString(for textElement: TextElement, style: Style) -> NSAttributedString {
+        var attributes: [NSAttributedString.Key: Any] = [:]
+
+        // Font
+        if let font = style.font {
+            attributes[.font] = font
+        }
+
+        // Color
+        if let color = style.color {
+            attributes[.foregroundColor] = color
+        }
+
+        // Text decoration (underline, line-through)
+        if let textDecoration = style.textDecoration {
+            switch textDecoration {
+            case .underline:
+                attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
+            case .lineThrough:
+                attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
+            case .none:
+                break
+            }
+        }
+
+        // Font style (italic)
+        if let fontStyle = style.fontStyle, fontStyle == .italic {
+            if let currentFont = attributes[.font] as? UIFont {
+                let fontDescriptor = currentFont.fontDescriptor.withSymbolicTraits(.traitItalic)
+                if let descriptor = fontDescriptor {
+                    attributes[.font] = UIFont(descriptor: descriptor, size: currentFont.pointSize)
+                }
+            }
+        }
+
+        return NSAttributedString(string: textElement.text, attributes: attributes)
     }
 }

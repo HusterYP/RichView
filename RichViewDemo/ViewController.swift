@@ -72,13 +72,13 @@ class ViewController: UIViewController {
         let root = BlockElement(style: rootStyle)
 
         let paragraph1Style = Style()
-        let paragraph1 = BlockElement(style: paragraph1Style)
+        let paragraph1 = InlineElement(style: paragraph1Style)
 
         do {
             let textStyle1 = Style()
             textStyle1.fontStyle = .italic
             textStyle1.textDecoration = .lineThrough
-            let text1 = TextElement(text: "Hello World", style: textStyle1)
+            let text1 = TextElement(text: "Hello WorldHello WorldHello WorldHello WorldHello WorldHello WorldHello WorldHello WorldHello WorldWorld 00", style: textStyle1)
             paragraph1.addChild(text1)
         }
 

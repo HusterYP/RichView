@@ -381,7 +381,7 @@ class BlockLayoutTests: XCTestCase {
     // MARK: - Inline Text Flow Tests
 
     func testBlockLayout_MultipleInlineTextChildren() {
-        // Multiple text elements should flow inline within a block
+        // Multiple text elements should flow inline within a block as merged text
         let text1 = TextElement(text: "Hello")
             .configureStyle { style in
                 style.font = UIFont.systemFont(ofSize: 16)
@@ -400,14 +400,23 @@ class BlockLayoutTests: XCTestCase {
         layoutTree.layout(availableSize: availableSize)
 
         let blockLayout = layoutTree.root as! BlockLayout
-        let text1Layout = blockLayout.children[0]
-        let text2Layout = blockLayout.children[1]
+        let text1Layout = blockLayout.children[0] as! TextLayout
+        let text2Layout = blockLayout.children[1] as! TextLayout
 
-        // Both texts should be on the same line (same Y position)
-        XCTAssertEqual(text1Layout.frame.origin.y, text2Layout.frame.origin.y, "Text elements should be on the same line")
+        // Both texts should share the same frame (merged text layout)
+        XCTAssertEqual(text1Layout.frame.origin.y, text2Layout.frame.origin.y, "Text elements should share same Y position")
+        XCTAssertEqual(text1Layout.frame.origin.x, text2Layout.frame.origin.x, "Text elements should share same X position (merged)")
 
-        // Second text should be positioned after the first
-        XCTAssertGreaterThan(text2Layout.frame.origin.x, text1Layout.frame.maxX - 1, "Second text should be after first text")
+        // They should have the same frame since they're part of merged text flow
+        XCTAssertEqual(text1Layout.frame, text2Layout.frame, "Merged text elements should share the same frame")
+
+        // Get CoreText data to verify they're using merged layout
+        let (lines1, _, _) = text1Layout.getCoreTextData()
+        let (lines2, _, _) = text2Layout.getCoreTextData()
+
+        // Both should reference the same merged CTLines
+        XCTAssertFalse(lines1.isEmpty, "Should have lines in merged layout")
+        XCTAssertEqual(lines1.count, lines2.count, "Should share the same line count")
     }
 
     func testBlockLayout_InlineTextWrapping() {
