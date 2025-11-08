@@ -59,7 +59,7 @@ public final class BlockLayout: ContainerLayout {
         var mergedLayoutIndex = 0
 
         for group in layoutGroups {
-            if group.count == 1 && !isInlineElement(group[0].element) {
+            if group.count == 1 && !isInlineElement(group[0].element) && !isAtomicInlineElement(group[0].element) {
                 // Single block-level child
                 let child = group[0]
                 let childMarginTop = child.resolvedStyle.marginTop ?? 0
@@ -69,6 +69,11 @@ public final class BlockLayout: ContainerLayout {
                 let childSize = child.calculateSize(availableWidth: contentWidth)
                 totalHeight += childSize.height
                 totalHeight += childMarginBottom
+            } else if group.count == 1 && isAtomicInlineElement(group[0].element) {
+                // Single InlineBlockElement (atomic inline) - doesn't merge with text
+                let child = group[0]
+                let childSize = child.calculateSize(availableWidth: contentWidth)
+                totalHeight += childSize.height
             } else {
                 // Inline children - use merged text layout
                 let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
@@ -95,7 +100,7 @@ public final class BlockLayout: ContainerLayout {
 
         // Layout each group
         for group in layoutGroups {
-            if group.count == 1 && !isInlineElement(group[0].element) {
+            if group.count == 1 && !isInlineElement(group[0].element) && !isAtomicInlineElement(group[0].element) {
                 // Single block-level child
                 let child = group[0]
                 let childMarginTop = child.resolvedStyle.marginTop ?? 0
@@ -116,20 +121,35 @@ public final class BlockLayout: ContainerLayout {
                 child.performLayout(availableSize: childSize)
 
                 currentY += childSize.height + childMarginBottom
+            } else if group.count == 1 && isAtomicInlineElement(group[0].element) {
+                // Single InlineBlockElement (atomic inline) - positioned inline but not merged
+                let child = group[0]
+                let childSize = child.calculateSize(availableWidth: contentWidth)
+
+                child.frame = CGRect(
+                    x: frame.minX + paddingLeft,
+                    y: currentY,
+                    width: childSize.width,
+                    height: childSize.height
+                )
+
+                child.performLayout(availableSize: childSize)
+
+                currentY += childSize.height
             } else {
                 // Inline children - layout using merged text layout
                 let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
                 mergedLayoutIndex += 1
 
-                // Update frames for all text children in this group to share the merged layout frame
+                // Update frames for all children in this group to share the merged layout frame
+                // Need to recursively set frames for InlineLayout and InlineBlockLayout children
                 for child in group {
-                    child.frame = CGRect(
+                    setMergedLayoutFrame(for: child, frame: CGRect(
                         x: frame.minX + paddingLeft,
                         y: currentY,
                         width: mergedLayout.size.width,
                         height: mergedLayout.size.height
-                    )
-                    child.performLayout(availableSize: mergedLayout.size)
+                    ), mergedSize: mergedLayout.size)
                 }
 
                 currentY += mergedLayout.size.height
@@ -144,8 +164,17 @@ public final class BlockLayout: ContainerLayout {
 
         for child in children {
             if isInlineElement(child.element) {
-                // Add to current inline group
+                // Add to current inline group (TextElement, InlineElement, AttachmentElement)
                 currentInlineGroup.append(child)
+            } else if isAtomicInlineElement(child.element) {
+                // InlineBlockElement: flush current inline group, add as atomic inline, then continue
+                if !currentInlineGroup.isEmpty {
+                    groups.append(currentInlineGroup)
+                    currentInlineGroup = []
+                }
+                // Add InlineBlockElement as its own atomic inline group
+                // It will be laid out inline but won't merge with text
+                groups.append([child])
             } else {
                 // Block element - flush current inline group if any
                 if !currentInlineGroup.isEmpty {
@@ -165,10 +194,16 @@ public final class BlockLayout: ContainerLayout {
         return groups
     }
 
-    /// Check if an element should be treated as inline
+    /// Check if an element should be treated as inline (flows with text)
     private func isInlineElement(_ element: Element) -> Bool {
-        // TextElement and AttachmentElement are inline by default
-        return element is TextElement || element is AttachmentElement
+        // TextElement, AttachmentElement, and InlineElement flow inline with text
+        // InlineBlockElement is treated separately - it's inline but atomic (not merged with text)
+        return element is TextElement || element is AttachmentElement || element is InlineElement
+    }
+
+    /// Check if an element is an atomic inline element (inline-block)
+    private func isAtomicInlineElement(_ element: Element) -> Bool {
+        return element is InlineBlockElement
     }
 
     /// Create merged text layouts for inline groups
@@ -182,21 +217,13 @@ public final class BlockLayout: ContainerLayout {
             }
 
             // Merge all text elements in this group into one attributed string
+            // Need to recursively collect TextLayouts from InlineElement and InlineBlockElement
             let mergedAttrString = NSMutableAttributedString()
             var textLayoutMapping: [(range: NSRange, layout: TextLayout)] = []
 
             for layout in group {
-                guard let textLayout = layout as? TextLayout else { continue }
-
-                let startLength = mergedAttrString.length
-
-                // Get attributed string from text layout
-                let textElement = layout.element as! TextElement
-                let attrString = createAttributedString(for: textElement, style: layout.resolvedStyle)
-                mergedAttrString.append(attrString)
-
-                let range = NSRange(location: startLength, length: attrString.length)
-                textLayoutMapping.append((range: range, layout: textLayout))
+                // Recursively collect all TextLayouts
+                collectTextLayouts(from: layout, into: &textLayoutMapping, mergedString: mergedAttrString)
             }
 
             // Calculate layout for merged text
@@ -236,6 +263,42 @@ public final class BlockLayout: ContainerLayout {
         }
 
         return layouts
+    }
+
+    /// Recursively collect TextLayouts from a layout and its children
+    private func collectTextLayouts(from layout: Layout, into mapping: inout [(range: NSRange, layout: TextLayout)], mergedString: NSMutableAttributedString) {
+        if let textLayout = layout as? TextLayout {
+            // Direct TextLayout
+            let startLength = mergedString.length
+            let textElement = layout.element as! TextElement
+            let attrString = createAttributedString(for: textElement, style: layout.resolvedStyle)
+            mergedString.append(attrString)
+
+            let range = NSRange(location: startLength, length: attrString.length)
+            mapping.append((range: range, layout: textLayout))
+        } else if layout is InlineLayout {
+            // InlineLayout: recursively collect from children
+            // Note: InlineBlockLayout is NOT included here - it's atomic
+            for child in layout.children {
+                collectTextLayouts(from: child, into: &mapping, mergedString: mergedString)
+            }
+        }
+    }
+
+    /// Recursively set frame for a layout and its children (for merged text flow)
+    private func setMergedLayoutFrame(for layout: Layout, frame: CGRect, mergedSize: CGSize) {
+        layout.frame = frame
+
+        if layout is TextLayout {
+            // TextLayout: just call performLayout
+            layout.performLayout(availableSize: mergedSize)
+        } else if layout is InlineLayout {
+            // InlineLayout: recursively set frames for children
+            // Note: InlineBlockLayout is NOT included here - it's atomic
+            for child in layout.children {
+                setMergedLayoutFrame(for: child, frame: frame, mergedSize: mergedSize)
+            }
+        }
     }
 
     /// Create attributed string for a text element
