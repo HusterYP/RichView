@@ -46,7 +46,7 @@ class ViewController: UIViewController {
 
     func demoLayoutTree() {
         // Create an ElementTree
-        let elementTree = createSampleTreeV2()
+        let elementTree = createSampleTree()
 
         // Create RichView (the main rendering component)
         let richView = RichView()
@@ -57,7 +57,7 @@ class ViewController: UIViewController {
 
         // Set frame
         richView.frame = CGRect(x: 0, y: 100, width: view.bounds.width, height: size.height)
-        richView.backgroundColor = .red
+        richView.backgroundColor = .white
 
         print("\n\n=== RichView Demo ===")
         print("Calculated size: \(size)")
@@ -72,7 +72,7 @@ class ViewController: UIViewController {
         let root = BlockElement(style: rootStyle)
 
         let paragraph3Style = Style()
-//        paragraph3Style.marginBottom = 12
+        paragraph3Style.marginBottom = 12
         let paragraph3 = BlockElement(style: paragraph3Style)
 
         let text5 = TextElement(text: "This has a ")
@@ -80,9 +80,9 @@ class ViewController: UIViewController {
         // Inline-block with background and padding
         let inlineBlockStyle = Style()
         inlineBlockStyle.backgroundColor = .systemYellow
-        inlineBlockStyle.padding(4)
+        inlineBlockStyle.padding(10)
         inlineBlockStyle.cornerRadius = 4
-        let inlineBlock = InlineElement(style: inlineBlockStyle)
+        let inlineBlock = InlineBlockElement(style: inlineBlockStyle)
         inlineBlock.addChild(TextElement(text: "highlighted"))
 
         let text6 = TextElement(text: " section.")

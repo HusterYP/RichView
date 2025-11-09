@@ -21,6 +21,8 @@ public final class RichView: UIView {
     /// The element tree to render
     public var elementTree: ElementTree? {
         didSet {
+            // Remove all existing attachment views
+            removeAllAttachmentViews()
             setNeedsLayout()
         }
     }
@@ -36,6 +38,9 @@ public final class RichView: UIView {
 
     /// Whether layout needs to be recalculated
     private var needsLayoutCalculation: Bool = true
+
+    /// Cached attachment views to avoid recreating them
+    private var attachmentViews: [UIView] = []
 
     public override init(frame: CGRect) {
         super.init(frame: frame)
@@ -86,9 +91,59 @@ public final class RichView: UIView {
         // Trigger redraw on main thread
         DispatchQueue.main.async { [weak self] in
             self?.setNeedsDisplay()
+            self?.updateAttachmentViews()
         }
 
         return size
+    }
+
+    /// Update attachment views based on layout tree
+    private func updateAttachmentViews() {
+        guard let layoutTree = layoutTree else { return }
+
+        // Remove all existing attachment views
+        removeAllAttachmentViews()
+
+        // Collect all attachment layouts and add their views
+        collectAndAddAttachmentViews(from: layoutTree.root)
+    }
+
+    /// Recursively collect attachment views from layout tree
+    private func collectAndAddAttachmentViews(from layout: Layout) {
+        if let attachmentLayout = layout as? AttachmentLayout {
+            let attachmentElement = attachmentLayout.element as! AttachmentElement
+
+            if let viewAttachment = attachmentElement.content as? ViewAttachment {
+                let view = viewAttachment.view
+
+                // Convert frame from flipped CoreText coordinates to UIKit coordinates
+                // CoreText uses bottom-left origin, UIKit uses top-left
+                let flippedY = bounds.height - attachmentLayout.frame.maxY
+                let viewFrame = CGRect(
+                    x: attachmentLayout.frame.minX,
+                    y: flippedY,
+                    width: attachmentLayout.frame.width,
+                    height: attachmentLayout.frame.height
+                )
+
+                view.frame = viewFrame
+                addSubview(view)
+                attachmentViews.append(view)
+            }
+        }
+
+        // Recursively process children
+        for child in layout.children {
+            collectAndAddAttachmentViews(from: child)
+        }
+    }
+
+    /// Remove all attachment views
+    private func removeAllAttachmentViews() {
+        for view in attachmentViews {
+            view.removeFromSuperview()
+        }
+        attachmentViews.removeAll()
     }
 
     public override func layoutSubviews() {

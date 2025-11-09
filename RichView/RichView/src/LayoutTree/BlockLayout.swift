@@ -139,8 +139,8 @@ public final class BlockLayout: ContainerLayout {
                 var segmentIndex = 0
 
                 // Calculate baseline for the line
-                // We need to find the maximum ascent among all elements in the group
-                var maxAscent: CGFloat = 0
+                // We need to find the maximum text ascent (not including padding) among all elements
+                var maxTextAscent: CGFloat = 0
                 var tempSegmentIndex = 0
                 var tempMergedIndex = mergedLayoutIndex
                 var inTextSegment = false
@@ -156,14 +156,14 @@ public final class BlockLayout: ContainerLayout {
                             if !mergedLayout.lines.isEmpty {
                                 var ascent: CGFloat = 0
                                 CTLineGetTypographicBounds(mergedLayout.lines[0], &ascent, nil, nil)
-                                maxAscent = max(maxAscent, ascent)
+                                maxTextAscent = max(maxTextAscent, ascent)
                             }
                             inTextSegment = false
                         }
 
-                        // InlineBlock uses its internal text baseline
-                        let baseline = getInlineBlockBaseline(for: child, contentWidth: contentWidth)
-                        maxAscent = max(maxAscent, baseline)
+                        // InlineBlock or Attachment: get its internal text ascent (not including padding)
+                        let textAscent = getTextAscent(for: child, contentWidth: contentWidth)
+                        maxTextAscent = max(maxTextAscent, textAscent)
                     } else {
                         inTextSegment = true
                     }
@@ -175,7 +175,7 @@ public final class BlockLayout: ContainerLayout {
                     if !mergedLayout.lines.isEmpty {
                         var ascent: CGFloat = 0
                         CTLineGetTypographicBounds(mergedLayout.lines[0], &ascent, nil, nil)
-                        maxAscent = max(maxAscent, ascent)
+                        maxTextAscent = max(maxTextAscent, ascent)
                     }
                 }
 
@@ -195,7 +195,7 @@ public final class BlockLayout: ContainerLayout {
                             if !mergedLayout.lines.isEmpty {
                                 CTLineGetTypographicBounds(mergedLayout.lines[0], &textAscent, nil, nil)
                             }
-                            let textBaselineOffset = maxAscent - textAscent
+                            let textBaselineOffset = maxTextAscent - textAscent
 
                             for textChild in textSegmentLayouts {
                                 setMergedLayoutFrame(for: textChild, frame: CGRect(
@@ -211,15 +211,17 @@ public final class BlockLayout: ContainerLayout {
                             textSegmentLayouts.removeAll()
                         }
 
-                        // Layout InlineBlockElement with baseline alignment
-                        let baseline = getInlineBlockBaseline(for: child, contentWidth: contentWidth)
-                        let inlineBlockBaselineOffset = maxAscent - baseline
+                        // Layout InlineBlockElement or AttachmentElement with baseline alignment
+                        let childTextAscent = getTextAscent(for: child, contentWidth: contentWidth)
+                        let paddingTop = child.resolvedStyle.paddingTop ?? 0
+                        // The baseline offset is: where the common baseline should be - where this element's text baseline is
+                        let elementBaselineOffset = maxTextAscent - (paddingTop + childTextAscent)
 
                         let childSize = child.calculateSize(availableWidth: contentWidth)
 
                         child.frame = CGRect(
                             x: currentX,
-                            y: currentY + inlineBlockBaselineOffset,
+                            y: currentY + elementBaselineOffset,
                             width: childSize.width,
                             height: childSize.height
                         )
@@ -227,7 +229,7 @@ public final class BlockLayout: ContainerLayout {
                         child.performLayout(availableSize: childSize)
 
                         currentX += childSize.width
-                        lineHeight = max(lineHeight, childSize.height + inlineBlockBaselineOffset)
+                        lineHeight = max(lineHeight, childSize.height + elementBaselineOffset)
                     } else {
                         // Text element - add to current segment
                         textSegmentLayouts.append(child)
@@ -244,7 +246,7 @@ public final class BlockLayout: ContainerLayout {
                     if !mergedLayout.lines.isEmpty {
                         CTLineGetTypographicBounds(mergedLayout.lines[0], &textAscent, nil, nil)
                     }
-                    let textBaselineOffset = maxAscent - textAscent
+                    let textBaselineOffset = maxTextAscent - textAscent
 
                     for textChild in textSegmentLayouts {
                         setMergedLayoutFrame(for: textChild, frame: CGRect(
@@ -293,14 +295,14 @@ public final class BlockLayout: ContainerLayout {
 
     /// Check if an element should be treated as inline (flows with text)
     private func isInlineElement(_ element: Element) -> Bool {
-        // TextElement, AttachmentElement, and InlineElement flow inline with text
-        // InlineBlockElement is treated separately - it's inline but atomic (not merged with text)
-        return element is TextElement || element is AttachmentElement || element is InlineElement
+        // TextElement and InlineElement flow inline with text
+        // AttachmentElement and InlineBlockElement are atomic inline (not merged with text)
+        return element is TextElement || element is InlineElement
     }
 
-    /// Check if an element is an atomic inline element (inline-block)
+    /// Check if an element is an atomic inline element (inline-block, attachment)
     private func isAtomicInlineElement(_ element: Element) -> Bool {
-        return element is InlineBlockElement
+        return element is InlineBlockElement || element is AttachmentElement
     }
 
     /// Create merged text layouts for inline groups
@@ -475,15 +477,18 @@ public final class BlockLayout: ContainerLayout {
         return NSAttributedString(string: textElement.text, attributes: attributes)
     }
 
-    /// Get the baseline (ascent) of the first line of an InlineBlock's content
-    /// Returns the ascent from the top of the InlineBlock
-    private func getInlineBlockBaseline(for child: Layout, contentWidth: CGFloat) -> CGFloat {
-        guard let inlineBlockLayout = child as? InlineBlockLayout else {
-            // Fallback: use the full height as baseline (bottom alignment)
-            return child.calculateSize(availableWidth: contentWidth).height
+    /// Get the text ascent of an InlineBlock or Attachment
+    /// Returns the pure text ascent (not including padding or full height)
+    private func getTextAscent(for child: Layout, contentWidth: CGFloat) -> CGFloat {
+        // For AttachmentElement, we can't get a text ascent, so return 0
+        // This will cause it to align to the baseline (bottom edge of attachment at baseline)
+        if child.element is AttachmentElement {
+            return 0
         }
 
-        let paddingTop = child.resolvedStyle.paddingTop ?? 0
+        guard let inlineBlockLayout = child as? InlineBlockLayout else {
+            return 0
+        }
 
         // First, ensure calculateSize is called to populate mergedTextLayouts
         _ = child.calculateSize(availableWidth: contentWidth)
@@ -494,12 +499,12 @@ public final class BlockLayout: ContainerLayout {
             if !firstMergedLayout.lines.isEmpty {
                 var ascent: CGFloat = 0
                 CTLineGetTypographicBounds(firstMergedLayout.lines[0], &ascent, nil, nil)
-                return paddingTop + ascent
+                return ascent
             }
         }
 
-        // Fallback: use the full height as baseline (bottom alignment)
-        return child.calculateSize(availableWidth: contentWidth).height
+        // Fallback: return 0 (no text baseline)
+        return 0
     }
 }
 
