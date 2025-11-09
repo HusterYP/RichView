@@ -480,9 +480,20 @@ public final class BlockLayout: ContainerLayout {
     /// Get the text ascent of an InlineBlock or Attachment
     /// Returns the pure text ascent (not including padding or full height)
     private func getTextAscent(for child: Layout, contentWidth: CGFloat) -> CGFloat {
-        // For AttachmentElement, we can't get a text ascent, so return 0
-        // This will cause it to align to the baseline (bottom edge of attachment at baseline)
+        // For AttachmentElement, align its center to the text's x-height middle
+        // Get the font from resolved style to calculate x-height
         if child.element is AttachmentElement {
+            if let font = child.resolvedStyle.font ?? resolvedStyle.font {
+                // The x-height middle is half of the x-height above the baseline
+                // For center alignment, we want the attachment center at x-height/2
+                // So the "text ascent" we return should position the attachment center there
+                let attachmentHeight = child.calculateSize(availableWidth: contentWidth).height
+                // Return the ascent value that will center the attachment at x-height/2
+                // elementBaselineOffset = maxTextAscent - (paddingTop + childTextAscent)
+                // We want: elementBaselineOffset + attachmentHeight/2 = maxTextAscent - font.xHeight/2
+                // So: childTextAscent = attachmentHeight/2 + font.xHeight/2
+                return attachmentHeight / 2 + font.xHeight / 2
+            }
             return 0
         }
 

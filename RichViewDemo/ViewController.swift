@@ -45,8 +45,18 @@ class ViewController: UIViewController {
     // MARK: - RichView Demo
 
     func demoLayoutTree() {
+        // Debug: Print font metrics
+        let font = UIFont.systemFont(ofSize: 20)
+        print("=== Font Metrics for System Font size 20 ===")
+        print("Ascent: \(font.ascender)")
+        print("Descent: \(abs(font.descender))")
+        print("Line height: \(font.lineHeight)")
+        print("Cap height: \(font.capHeight)")
+        print("x-height: \(font.xHeight)")
+        print("x-height middle from baseline: \(font.xHeight / 2)")
+
         // Create an ElementTree
-        let elementTree = createSampleTree()
+        let elementTree = createSampleTreeV2()
 
         // Create RichView (the main rendering component)
         let richView = RichView()
@@ -57,7 +67,7 @@ class ViewController: UIViewController {
 
         // Set frame
         richView.frame = CGRect(x: 0, y: 100, width: view.bounds.width, height: size.height)
-        richView.backgroundColor = .white
+        richView.backgroundColor = .red
 
         print("\n\n=== RichView Demo ===")
         print("Calculated size: \(size)")
@@ -65,9 +75,9 @@ class ViewController: UIViewController {
         view.addSubview(richView)
     }
 
-    func createSampleTreeV3() -> ElementTree {
+    func createSampleTreeV2() -> ElementTree {
         let rootStyle = Style()
-        rootStyle.font = UIFont.systemFont(ofSize: 16)
+        rootStyle.font = UIFont.systemFont(ofSize: 20)
         rootStyle.color = .black
         let root = BlockElement(style: rootStyle)
 
@@ -79,7 +89,7 @@ class ViewController: UIViewController {
 
         // Inline-block with background and padding
         let inlineBlockStyle = Style()
-        inlineBlockStyle.backgroundColor = .systemYellow
+//        inlineBlockStyle.backgroundColor = .systemYellow
         inlineBlockStyle.padding(10)
         inlineBlockStyle.cornerRadius = 4
         let inlineBlock = InlineBlockElement(style: inlineBlockStyle)
@@ -91,34 +101,7 @@ class ViewController: UIViewController {
         paragraph3.addChild(inlineBlock)
         paragraph3.addChild(text6)
 
-        root.addChild(paragraph3)
-        return ElementTree(root: root)
-    }
-
-    func createSampleTreeV2() -> ElementTree {
-        let rootStyle = Style()
-        rootStyle.font = UIFont.systemFont(ofSize: 20)
-        rootStyle.color = .black
-        let root = BlockElement(style: rootStyle)
-
-        let paragraph1Style = Style()
-        let paragraph1 = InlineBlockElement(style: paragraph1Style)
-
-        let text1 = TextElement(text: "Hello ")
-
-        let boldStyle = Style()
-        boldStyle.font = UIFont.boldSystemFont(ofSize: 40)
-        let boldInline = InlineBlockElement(style: boldStyle)
-        boldInline.addChild(TextElement(text: "world "))
-
-        let text2Style = Style()
-        let text2 = TextElement(text: "!", style: text2Style)
-
-        paragraph1.addChild(text1)
-        paragraph1.addChild(boldInline)
-        paragraph1.addChild(text2)
-
-        root.addChild(paragraph1)
+        root.addChild(inlineBlock)
         return ElementTree(root: root)
     }
 

@@ -8,7 +8,8 @@
       "Bash(xcrun swiftc:*)",
       "Bash(tree:*)",
       "Bash(tee:*)",
-      "Bash(xcrun simctl:*)"
+      "Bash(xcrun simctl:*)",
+      "Bash(swift -e:*)"
     ],
     "deny": [],
     "ask": []

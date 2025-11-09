@@ -22,13 +22,5 @@ public final class AttachmentLayout: LeafLayout {
     }
 
     public override func render(in context: CGContext) {
-        let view = attachmentElement.content.view
-
-        // Position the view at the layout frame
-        view.frame = frame
-
-        // For rendering, we need a parent view to add this to
-        // This will be handled by the rendering context
-        // For now, just ensure the view is configured correctly
     }
 }

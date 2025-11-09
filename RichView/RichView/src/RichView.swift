@@ -115,18 +115,7 @@ public final class RichView: UIView {
 
             if let viewAttachment = attachmentElement.content as? ViewAttachment {
                 let view = viewAttachment.view
-
-                // Convert frame from flipped CoreText coordinates to UIKit coordinates
-                // CoreText uses bottom-left origin, UIKit uses top-left
-                let flippedY = bounds.height - attachmentLayout.frame.maxY
-                let viewFrame = CGRect(
-                    x: attachmentLayout.frame.minX,
-                    y: flippedY,
-                    width: attachmentLayout.frame.width,
-                    height: attachmentLayout.frame.height
-                )
-
-                view.frame = viewFrame
+                view.frame = attachmentLayout.frame
                 addSubview(view)
                 attachmentViews.append(view)
             }
