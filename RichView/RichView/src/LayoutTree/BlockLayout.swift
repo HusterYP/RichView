@@ -213,9 +213,8 @@ public final class BlockLayout: ContainerLayout {
 
                         // Layout InlineBlockElement or AttachmentElement with baseline alignment
                         let childTextAscent = getTextAscent(for: child, contentWidth: contentWidth)
-                        let paddingTop = child.resolvedStyle.paddingTop ?? 0
                         // The baseline offset is: where the common baseline should be - where this element's text baseline is
-                        let elementBaselineOffset = maxTextAscent - (paddingTop + childTextAscent)
+                        let elementBaselineOffset = maxTextAscent - childTextAscent
 
                         let childSize = child.calculateSize(availableWidth: contentWidth)
 
