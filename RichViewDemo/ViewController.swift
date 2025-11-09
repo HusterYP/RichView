@@ -2,204 +2,179 @@
 //  ViewController.swift
 //  RichViewDemo
 //
-//  Created by 袁平 on 11/2/25.
+//  Created by Ping on 11/2/25.
 //
 
 import UIKit
 import RichView
 
 class ViewController: UIViewController {
-
     override func viewDidLoad() {
         super.viewDidLoad()
-
-        // Example: Create an ElementTree with rich text structure
-        demoElementTree()
-
-        // Example: Create and render LayoutTree
-        demoLayoutTree()
-    }
-
-    // MARK: - ElementTree Demo
-
-    func demoElementTree() {
-        // Create the element tree
-        let tree = createSampleTree()
-
-        // Print the tree structure
-        print(tree.description)
-
-        // Print statistics
-        print("\nTree Statistics:")
-        print("Total elements: \(tree.elementCount)")
-        print("Tree depth: \(tree.depth)")
-        print("Text content: \(tree.textContent())")
-
-        // Query examples
-        print("\nAll text elements:")
-        tree.allTextElements().forEach { element in
-            print("  - \"\(element.text)\" (color: \(element.resolvedStyle.color?.description ?? "nil"))")
-        }
-    }
-
-    // MARK: - RichView Demo
-
-    func demoLayoutTree() {
-        // Debug: Print font metrics
-        let font = UIFont.systemFont(ofSize: 20)
-        print("=== Font Metrics for System Font size 20 ===")
-        print("Ascent: \(font.ascender)")
-        print("Descent: \(abs(font.descender))")
-        print("Line height: \(font.lineHeight)")
-        print("Cap height: \(font.capHeight)")
-        print("x-height: \(font.xHeight)")
-        print("x-height middle from baseline: \(font.xHeight / 2)")
-
-        // Create an ElementTree
-        let elementTree = createSampleTreeV2()
-
-        // Create RichView (the main rendering component)
+        let elementTree = createSampleTree()
         let richView = RichView()
         richView.elementTree = elementTree
-
-        // Layout the rich view with available width
         let size = richView.layout(view.bounds.width)
-
-        // Set frame
         richView.frame = CGRect(x: 0, y: 100, width: view.bounds.width, height: size.height)
-        richView.backgroundColor = .red
-
-        print("\n\n=== RichView Demo ===")
-        print("Calculated size: \(size)")
-
+        richView.backgroundColor = .white
         view.addSubview(richView)
     }
 
-    func createSampleTreeV2() -> ElementTree {
-        let rootStyle = Style()
-        rootStyle.font = UIFont.systemFont(ofSize: 20)
-        rootStyle.color = .black
-        let root = BlockElement(style: rootStyle)
-
-        let paragraph3Style = Style()
-        paragraph3Style.marginBottom = 12
-        let paragraph3 = BlockElement(style: paragraph3Style)
-
-        let text5 = TextElement(text: "This has a ")
-
-        // Inline-block with background and padding
-        let inlineBlockStyle = Style()
-//        inlineBlockStyle.backgroundColor = .systemYellow
-        inlineBlockStyle.padding(10)
-        inlineBlockStyle.cornerRadius = 4
-        let inlineBlock = InlineBlockElement(style: inlineBlockStyle)
-        inlineBlock.addChild(TextElement(text: "highlighted"))
-
-        let text6 = TextElement(text: " section.")
-
-        paragraph3.addChild(text5)
-        paragraph3.addChild(inlineBlock)
-        paragraph3.addChild(text6)
-
-        root.addChild(inlineBlock)
-        return ElementTree(root: root)
-    }
-
     func createSampleTree() -> ElementTree {
-        // Create root style with default font
         let rootStyle = Style()
         rootStyle.font = UIFont.systemFont(ofSize: 16)
         rootStyle.color = .black
         rootStyle.padding(16)
-
-        // Create root block
         let root = BlockElement(style: rootStyle)
 
-        // First paragraph: "Hello world!"
-        let paragraph1Style = Style()
-        paragraph1Style.marginBottom = 12
-        let paragraph1 = BlockElement(style: paragraph1Style)
+        // MARK: - 一、晨光初照
+        do {
+            let style = Style()
+            style.font = UIFont.systemFont(ofSize: 30, weight: .bold)
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
 
-        let text1 = TextElement(text: "Hello ")
+            let text = TextElement(text: "一、晨光初照")
+            text.style.color = .red
+            block.addChild(text)
+            root.addChild(block)
+        }
 
-        // Bold "world" using inline element
-        let boldStyle = Style()
-        boldStyle.font = UIFont.boldSystemFont(ofSize: 16)
-        let boldInline = InlineElement(style: boldStyle)
-        boldInline.addChild(TextElement(text: "world"))
+        // MARK: - 段落 1
+        do {
+            let style = Style()
+            style.font = UIFont.systemFont(ofSize: 16)
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
 
-        let text2 = TextElement(text: "!")
+            // **山雾**
+            let bold = TextElement(text: "山雾")
+            bold.style.font = UIFont.systemFont(ofSize: 16, weight: .bold)
+            block.addChild(bold)
 
-        paragraph1.addChild(text1)
-        paragraph1.addChild(boldInline)
-        paragraph1.addChild(text2)
+            // 普通文本 + *轻纱*
+            let text1 = TextElement(text: " 如 ")
+            block.addChild(text1)
 
-        // Second paragraph: "This is colored text with underline."
-        let paragraph2Style = Style()
-        paragraph2Style.marginBottom = 12
-        let paragraph2 = BlockElement(style: paragraph2Style)
+            let italic = TextElement(text: "轻纱(Light gauze)")
+            italic.style.fontStyle = .italic
+            block.addChild(italic)
 
-        let text3 = TextElement(text: "This is ")
+            let text2 = TextElement(text: "，缠绕在松针之间。")
+            block.addChild(text2)
 
-        // Colored and underlined text
-        let coloredStyle = Style()
-        coloredStyle.color = .systemBlue
-        coloredStyle.textDecoration = .underline
-        let coloredInline = InlineElement(style: coloredStyle)
-        coloredInline.addChild(TextElement(text: "colored text"))
+            root.addChild(block)
+        }
 
-        let text4 = TextElement(text: " with underline.")
+        // MARK: - 段落 2
+        do {
+            let style = Style()
+            style.font = UIFont.systemFont(ofSize: 16)
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
 
-        paragraph2.addChild(text3)
-        paragraph2.addChild(coloredInline)
-        paragraph2.addChild(text4)
+            let text = TextElement(text: "远处的山顶上，")
+            text.style.textDecoration = .underline
+            block.addChild(text)
 
-        // Third paragraph: Inline-block example with background
-        let paragraph3Style = Style()
-        paragraph3Style.marginBottom = 12
-        let paragraph3 = BlockElement(style: paragraph3Style)
+            let text1 = TextElement(text: "第一缕阳光 ")
+            text1.style.textDecoration = .lineThrough
+            block.addChild(text1)
 
-        let text5 = TextElement(text: "This has a ")
+            let bold = TextElement(text: "刺破云层")
+            bold.style.font = UIFont.systemFont(ofSize: 24, weight: .bold)
+            block.addChild(bold)
 
-        // Inline-block with background and padding
-        let inlineBlockStyle = Style()
-        inlineBlockStyle.backgroundColor = .systemYellow
-        inlineBlockStyle.padding(4)
-        inlineBlockStyle.cornerRadius = 4
-        let inlineBlock = InlineBlockElement(style: inlineBlockStyle)
-        inlineBlock.addChild(TextElement(text: "highlighted"))
+            let text2 = TextElement(text: "，照亮了我脚边的青苔。")
+            block.addChild(text2)
 
-        let text6 = TextElement(text: " section.")
+            root.addChild(block)
+        }
 
-        paragraph3.addChild(text5)
-        paragraph3.addChild(inlineBlock)
-        paragraph3.addChild(text6)
+        // MARK: - 引用段落
+        do {
+            let style = Style()
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
 
-        // Fourth paragraph: Example with image attachment
-        let paragraph4Style = Style()
-        paragraph4Style.marginBottom = 12
-        let paragraph4 = BlockElement(style: paragraph4Style)
+            let attachmentView = UIView()
+            attachmentView.backgroundColor = .lightGray
+            let line = AttachmentElement(
+                content: ViewAttachment(view: attachmentView, size: CGSize(width: 2, height: 20))
+            )
 
-        let text7 = TextElement(text: "Here's an icon: ")
+            let text = TextElement(text: "“山在远处不语，但风替它说话。”")
+            text.style.color = .lightGray
+            let inline = InlineBlockElement()
+            inline.style.paddingLeft = 10
+            inline.addChild(text)
 
-        // Create a simple colored view as attachment
-        let attachmentView = UIView()
-        attachmentView.backgroundColor = .systemRed
-        let attachment = AttachmentElement(
-            content: ViewAttachment(view: attachmentView, size: CGSize(width: 20, height: 20))
-        )
+            block.addChild(line)
+            block.addChild(inline)
+            root.addChild(block)
+        }
 
-        let text8 = TextElement(text: " inline with text.")
+        // MARK: - 段落 3
+        do {
+            let style = Style()
+            style.font = UIFont.systemFont(ofSize: 16)
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
 
-        paragraph4.addChild(text7)
-        paragraph4.addChild(attachment)
-        paragraph4.addChild(text8)
+            let text = TextElement(text: "行走在林间小径，脚下是碎石与落叶的交响。")
+            block.addChild(text)
+            root.addChild(block)
+        }
 
-        // Add all paragraphs to root
-        root.addChild(paragraph1)
-        root.addChild(paragraph2)
-        root.addChild(paragraph3)
-        root.addChild(paragraph4)
+        do {
+            let block = BlockElement()
+            block.style.backgroundColor = .blue
+            block.style.height = 1
+            block.style.marginBottom = 12
+            root.addChild(block)
+        }
+
+        // MARK: - 二、溪水与石
+        do {
+            let style = Style()
+            style.font = UIFont.systemFont(ofSize: 30, weight: .bold)
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
+
+            let text = TextElement(text: "二、溪水与石")
+            text.style.color = .red
+            block.addChild(text)
+            root.addChild(block)
+        }
+
+        do {
+            let style = Style()
+            style.font = UIFont.systemFont(ofSize: 16)
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
+
+            let attachmentView = UIImageView(image: UIImage(named: "icon"))
+            let icon = AttachmentElement(
+                content: ViewAttachment(view: attachmentView, size: CGSize(width: 50, height: 50))
+            )
+
+            let text = TextElement(text: "我坐在溪边，看着水流冲刷过的圆石。")
+
+            block.addChild(icon)
+            block.addChild(text)
+            root.addChild(block)
+        }
+
+        do {
+            let style = Style()
+            style.marginBottom = 12
+            let block = BlockElement(style: style)
+
+            let text = TextElement(text: "我坐在溪边，看着水流冲刷过的圆石。那一瞬间，我想到了 人生的打磨。风穿过松林，发出「嗖嗖」声。这声音，不是喧嚣，而是节奏。也许，生活就是这样：忙碌时像疾风；宁静时像轻雨；而我，只是其中的一粒尘埃。")
+            block.addChild(text)
+
+            root.addChild(block)
+        }
 
         return ElementTree(root: root)
     }

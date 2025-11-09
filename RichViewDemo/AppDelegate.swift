@@ -2,7 +2,7 @@
 //  AppDelegate.swift
 //  RichViewDemo
 //
-//  Created by 袁平 on 11/2/25.
+//  Created by Ping on 11/2/25.
 //
 
 import UIKit

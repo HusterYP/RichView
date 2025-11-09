@@ -17,6 +17,8 @@ public protocol RenderNode: AnyObject {
     /// The frame to render in (from layout calculation)
     var frame: CGRect { get }
 
+    var rootFrame: CGRect { get }
+
     /// The resolved style (from layout calculation)
     var resolvedStyle: Style { get }
 
@@ -36,9 +38,11 @@ open class ContainerRenderNode: RenderNode {
     public let frame: CGRect
     public let resolvedStyle: Style
     public var children: [RenderNode] = []
+    public let rootFrame: CGRect
 
-    public init(frame: CGRect, resolvedStyle: Style) {
+    public init(frame: CGRect, resolvedStyle: Style, rootFrame: CGRect) {
         self.frame = frame
+        self.rootFrame = rootFrame
         self.resolvedStyle = resolvedStyle
     }
 
@@ -62,7 +66,7 @@ open class ContainerRenderNode: RenderNode {
         context.saveGState()
         context.setFillColor(backgroundColor.cgColor)
 
-        let backgroundRect = frame
+        let backgroundRect = CGRect(x: frame.minX, y: rootFrame.height - frame.maxY, width: frame.width, height: frame.height)
         if let cornerRadius = resolvedStyle.cornerRadius, cornerRadius > 0 {
             let path = UIBezierPath(roundedRect: backgroundRect, cornerRadius: cornerRadius)
             context.addPath(path.cgPath)
@@ -99,6 +103,7 @@ open class ContainerRenderNode: RenderNode {
 
 /// Base class for leaf render nodes
 open class LeafRenderNode: RenderNode {
+    public var rootFrame: CGRect = .zero
 
     public let frame: CGRect
     public let resolvedStyle: Style
