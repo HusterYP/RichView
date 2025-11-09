@@ -233,7 +233,16 @@ public final class InlineBlockLayout: ContainerLayout {
             var origins = [CGPoint](repeating: .zero, count: lines.count)
             CTFrameGetLineOrigins(frame, CFRangeMake(0, 0), &origins)
 
-            let size = CGSize(width: ceil(suggestedSize.width), height: ceil(suggestedSize.height))
+            // Calculate the actual width including trailing spaces
+            // CTFramesetterSuggestFrameSizeWithConstraints may trim trailing spaces
+            // so we need to use CTLineGetTypographicBounds for accurate width
+            var maxWidth: CGFloat = 0
+            for line in lines {
+                let lineWidth = CTLineGetTypographicBounds(line, nil, nil, nil)
+                maxWidth = max(maxWidth, CGFloat(lineWidth))
+            }
+
+            let size = CGSize(width: ceil(max(suggestedSize.width, maxWidth)), height: ceil(suggestedSize.height))
 
             // Store merged layout data in each TextLayout
             for (_, textLayout) in textLayoutMapping {

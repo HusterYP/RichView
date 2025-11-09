@@ -65,6 +65,36 @@ class ViewController: UIViewController {
         view.addSubview(richView)
     }
 
+    func createSampleTreeV3() -> ElementTree {
+        let rootStyle = Style()
+        rootStyle.font = UIFont.systemFont(ofSize: 16)
+        rootStyle.color = .black
+        let root = BlockElement(style: rootStyle)
+
+        let paragraph3Style = Style()
+//        paragraph3Style.marginBottom = 12
+        let paragraph3 = BlockElement(style: paragraph3Style)
+
+        let text5 = TextElement(text: "This has a ")
+
+        // Inline-block with background and padding
+        let inlineBlockStyle = Style()
+//        inlineBlockStyle.backgroundColor = .systemYellow
+//        inlineBlockStyle.padding(4)
+//        inlineBlockStyle.cornerRadius = 4
+        let inlineBlock = InlineBlockElement(style: inlineBlockStyle)
+        inlineBlock.addChild(TextElement(text: "highlighted"))
+
+        let text6 = TextElement(text: " section.")
+
+        paragraph3.addChild(text5)
+        paragraph3.addChild(inlineBlock)
+        paragraph3.addChild(text6)
+
+        root.addChild(paragraph3)
+        return ElementTree(root: root)
+    }
+
     func createSampleTreeV2() -> ElementTree {
         let rootStyle = Style()
         rootStyle.font = UIFont.systemFont(ofSize: 16)
@@ -78,8 +108,8 @@ class ViewController: UIViewController {
 
         let boldStyle = Style()
         boldStyle.font = UIFont.boldSystemFont(ofSize: 16)
-        let boldInline = InlineElement(style: boldStyle)
-        boldInline.addChild(TextElement(text: "world world world world world world world world world world world world "))
+        let boldInline = InlineBlockElement(style: boldStyle)
+        boldInline.addChild(TextElement(text: "world world world world world world "))
 
         let text2 = TextElement(text: "!")
 

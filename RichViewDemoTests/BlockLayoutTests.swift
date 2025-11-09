@@ -488,4 +488,232 @@ class BlockLayoutTests: XCTestCase {
         // text3 should be below innerBlock (new line after block)
         XCTAssertGreaterThan(text3Layout.frame.origin.y, innerBlockLayout.frame.maxY - 1, "Text after block should be below block")
     }
+
+    // MARK: - InlineBlock in Inline Flow Tests
+
+    func testBlockLayout_TextWithInlineBlock() {
+        // Test that InlineBlockElement flows inline with text
+        let block = BlockElement()
+        block.addChild(TextElement(text: "Hello "))
+
+        let inlineBlock = InlineBlockElement()
+        inlineBlock.addChild(TextElement(text: "world "))
+        block.addChild(inlineBlock)
+
+        block.addChild(TextElement(text: "!"))
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let text1Layout = blockLayout.children[0]
+        let inlineBlockLayout = blockLayout.children[1]
+        let text2Layout = blockLayout.children[2]
+
+        // All elements should be on the same line (y position)
+        XCTAssertEqual(text1Layout.frame.origin.y, inlineBlockLayout.frame.origin.y, "Text and InlineBlock should be on same line")
+        XCTAssertEqual(text1Layout.frame.origin.y, text2Layout.frame.origin.y, "All inline elements should be on same line")
+
+        // InlineBlock should be positioned horizontally after first text
+        XCTAssertGreaterThan(inlineBlockLayout.frame.origin.x, text1Layout.frame.origin.x, "InlineBlock should be after first text horizontally")
+
+        // Second text should be positioned after InlineBlock
+        XCTAssertGreaterThan(text2Layout.frame.origin.x, inlineBlockLayout.frame.origin.x, "Second text should be after InlineBlock horizontally")
+    }
+
+    func testBlockLayout_InlineBlockBetweenTexts() {
+        // Test InlineBlock positioned between two texts
+        let block = BlockElement()
+        block.addChild(TextElement(text: "Start "))
+
+        let inlineBlock = InlineBlockElement()
+            .configureStyle { style in
+                style.width = 50
+                style.height = 20
+            }
+        inlineBlock.addChild(TextElement(text: "mid"))
+        block.addChild(inlineBlock)
+
+        block.addChild(TextElement(text: " End"))
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let text1Layout = blockLayout.children[0]
+        let inlineBlockLayout = blockLayout.children[1]
+        let text2Layout = blockLayout.children[2]
+
+        // All on same line
+        XCTAssertEqual(text1Layout.frame.origin.y, inlineBlockLayout.frame.origin.y, "Text and InlineBlock should be on same line")
+        XCTAssertEqual(inlineBlockLayout.frame.origin.y, text2Layout.frame.origin.y, "All inline elements should be on same line")
+
+        // Horizontal flow: text1 < inlineBlock < text2
+        XCTAssertLessThan(text1Layout.frame.maxX, inlineBlockLayout.frame.minX + 1, "InlineBlock should start after first text")
+        XCTAssertLessThan(inlineBlockLayout.frame.maxX, text2Layout.frame.minX + 1, "Second text should start after InlineBlock")
+
+        // InlineBlock should have explicit size
+        XCTAssertEqual(inlineBlockLayout.frame.width, 50, accuracy: 1, "InlineBlock should have explicit width")
+        XCTAssertEqual(inlineBlockLayout.frame.height, 20, accuracy: 1, "InlineBlock should have explicit height")
+    }
+
+    func testBlockLayout_MultipleInlineBlocksInFlow() {
+        // Test multiple InlineBlocks in same inline flow
+        let block = BlockElement()
+        block.addChild(TextElement(text: "A"))
+
+        let inlineBlock1 = InlineBlockElement()
+            .configureStyle { style in
+                style.width = 30
+                style.height = 15
+            }
+        block.addChild(inlineBlock1)
+
+        block.addChild(TextElement(text: "B"))
+
+        let inlineBlock2 = InlineBlockElement()
+            .configureStyle { style in
+                style.width = 40
+                style.height = 20
+            }
+        block.addChild(inlineBlock2)
+
+        block.addChild(TextElement(text: "C"))
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let textA = blockLayout.children[0]
+        let ib1 = blockLayout.children[1]
+        let textB = blockLayout.children[2]
+        let ib2 = blockLayout.children[3]
+        let textC = blockLayout.children[4]
+
+        // All on same line
+        let y = textA.frame.origin.y
+        XCTAssertEqual(ib1.frame.origin.y, y, accuracy: 1, "All elements should be on same line")
+        XCTAssertEqual(textB.frame.origin.y, y, accuracy: 1, "All elements should be on same line")
+        XCTAssertEqual(ib2.frame.origin.y, y, accuracy: 1, "All elements should be on same line")
+        XCTAssertEqual(textC.frame.origin.y, y, accuracy: 1, "All elements should be on same line")
+
+        // Horizontal flow: A < ib1 < B < ib2 < C
+        var currentX = textA.frame.minX
+        XCTAssertGreaterThan(ib1.frame.minX, currentX, "Elements should flow left to right")
+        currentX = ib1.frame.maxX
+        XCTAssertGreaterThanOrEqual(textB.frame.minX, currentX, "Elements should flow left to right")
+        currentX = textB.frame.maxX
+        XCTAssertGreaterThanOrEqual(ib2.frame.minX, currentX, "Elements should flow left to right")
+        currentX = ib2.frame.maxX
+        XCTAssertGreaterThanOrEqual(textC.frame.minX, currentX, "Elements should flow left to right")
+    }
+
+    func testBlockLayout_TextWithTrailingSpaceBeforeInlineBlock() {
+        // Test that trailing spaces are preserved before InlineBlock
+        let block = BlockElement()
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        block.addChild(TextElement(text: "Hello "))
+
+        let inlineBlock = InlineBlockElement()
+            .configureStyle { style in
+                style.width = 50
+                style.height = 20
+            }
+        block.addChild(inlineBlock)
+
+        block.addChild(TextElement(text: "!"))
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let text1Layout = blockLayout.children[0] as! TextLayout
+        let inlineBlockLayout = blockLayout.children[1]
+
+        // Text1 should have a width that includes the trailing space
+        // Without the space "Hello" should be narrower
+        let text1Width = text1Layout.frame.width
+
+        // Create a comparison text without the space
+        let blockNoSpace = BlockElement()
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+        blockNoSpace.addChild(TextElement(text: "Hello"))
+
+        let layoutTree2 = LayoutTree(elementTree: ElementTree(root: blockNoSpace))
+        layoutTree2.layout(availableSize: availableSize)
+
+        let blockLayout2 = layoutTree2.root as! BlockLayout
+        let textNoSpaceLayout = blockLayout2.children[0] as! TextLayout
+        let textNoSpaceWidth = textNoSpaceLayout.frame.width
+
+        // "Hello " should be wider than "Hello"
+        XCTAssertGreaterThan(text1Width, textNoSpaceWidth, "Text with trailing space should be wider")
+
+        // The InlineBlock should start after the trailing space
+        let expectedInlineBlockX = text1Layout.frame.maxX
+        XCTAssertEqual(inlineBlockLayout.frame.minX, expectedInlineBlockX, accuracy: 0.1,
+                       "InlineBlock should start right after text (including trailing space)")
+    }
+
+    func testBlockLayout_InlineBlockWithTrailingSpace() {
+        // Test that trailing spaces inside InlineBlockElement are preserved
+        let block = BlockElement()
+            .configureStyle { style in
+                style.font = UIFont.systemFont(ofSize: 16)
+            }
+
+        block.addChild(TextElement(text: "Hello "))
+
+        let inlineBlock = InlineBlockElement()
+            .configureStyle { style in
+                style.font = UIFont.boldSystemFont(ofSize: 16)
+            }
+        inlineBlock.addChild(TextElement(text: "world "))
+        block.addChild(inlineBlock)
+
+        block.addChild(TextElement(text: "!"))
+
+        let layoutTree = LayoutTree(elementTree: ElementTree(root: block))
+        let availableSize = CGSize(width: 300, height: 600)
+        layoutTree.layout(availableSize: availableSize)
+
+        let blockLayout = layoutTree.root as! BlockLayout
+        let text1Layout = blockLayout.children[0] as! TextLayout
+        let inlineBlockLayout = blockLayout.children[1] as! InlineBlockLayout
+        let text2Layout = blockLayout.children[2] as! TextLayout
+
+        // InlineBlock should have a width that includes the trailing space in "world "
+        // Create a comparison InlineBlock without the space
+        let blockNoSpace = BlockElement()
+        let inlineBlockNoSpace = InlineBlockElement()
+            .configureStyle { style in
+                style.font = UIFont.boldSystemFont(ofSize: 16)
+            }
+        inlineBlockNoSpace.addChild(TextElement(text: "world"))
+        blockNoSpace.addChild(inlineBlockNoSpace)
+
+        let layoutTree2 = LayoutTree(elementTree: ElementTree(root: blockNoSpace))
+        layoutTree2.layout(availableSize: availableSize)
+
+        let blockLayout2 = layoutTree2.root as! BlockLayout
+        let inlineBlockNoSpaceLayout = blockLayout2.children[0] as! InlineBlockLayout
+
+        // "world " should be wider than "world"
+        XCTAssertGreaterThan(inlineBlockLayout.frame.width, inlineBlockNoSpaceLayout.frame.width,
+                           "InlineBlock with 'world ' should be wider than 'world'")
+
+        // The text2 ("!") should start after the InlineBlock (including its trailing space)
+        let expectedText2X = inlineBlockLayout.frame.maxX
+        XCTAssertEqual(text2Layout.frame.minX, expectedText2X, accuracy: 0.1,
+                       "Text '!' should start right after InlineBlock (including trailing space)")
+    }
 }

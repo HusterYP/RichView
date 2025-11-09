@@ -66,9 +66,18 @@ public final class TextLayout: LeafLayout {
         CTFrameGetLineOrigins(frame, CFRangeMake(0, 0), &origins)
         self.lineOrigins = origins
 
+        // Calculate the actual width including trailing spaces
+        // CTFramesetterSuggestFrameSizeWithConstraints may trim trailing spaces
+        // so we need to use CTLineGetTypographicBounds for accurate width
+        var maxWidth: CGFloat = 0
+        for line in lines {
+            let lineWidth = CTLineGetTypographicBounds(line, nil, nil, nil)
+            maxWidth = max(maxWidth, CGFloat(lineWidth))
+        }
+
         // Store the calculated size
         self.calculatedSize = CGSize(
-            width: ceil(suggestedSize.width),
+            width: ceil(max(suggestedSize.width, maxWidth)),
             height: ceil(suggestedSize.height)
         )
 
