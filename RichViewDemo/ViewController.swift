@@ -79,10 +79,10 @@ class ViewController: UIViewController {
 
         // Inline-block with background and padding
         let inlineBlockStyle = Style()
-//        inlineBlockStyle.backgroundColor = .systemYellow
-//        inlineBlockStyle.padding(4)
-//        inlineBlockStyle.cornerRadius = 4
-        let inlineBlock = InlineBlockElement(style: inlineBlockStyle)
+        inlineBlockStyle.backgroundColor = .systemYellow
+        inlineBlockStyle.padding(4)
+        inlineBlockStyle.cornerRadius = 4
+        let inlineBlock = InlineElement(style: inlineBlockStyle)
         inlineBlock.addChild(TextElement(text: "highlighted"))
 
         let text6 = TextElement(text: " section.")
@@ -97,7 +97,7 @@ class ViewController: UIViewController {
 
     func createSampleTreeV2() -> ElementTree {
         let rootStyle = Style()
-        rootStyle.font = UIFont.systemFont(ofSize: 16)
+        rootStyle.font = UIFont.systemFont(ofSize: 20)
         rootStyle.color = .black
         let root = BlockElement(style: rootStyle)
 
@@ -107,11 +107,12 @@ class ViewController: UIViewController {
         let text1 = TextElement(text: "Hello ")
 
         let boldStyle = Style()
-        boldStyle.font = UIFont.boldSystemFont(ofSize: 16)
+        boldStyle.font = UIFont.boldSystemFont(ofSize: 40)
         let boldInline = InlineBlockElement(style: boldStyle)
-        boldInline.addChild(TextElement(text: "world world world world world world "))
+        boldInline.addChild(TextElement(text: "world "))
 
-        let text2 = TextElement(text: "!")
+        let text2Style = Style()
+        let text2 = TextElement(text: "!", style: text2Style)
 
         paragraph1.addChild(text1)
         paragraph1.addChild(boldInline)

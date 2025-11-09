@@ -21,7 +21,7 @@ public final class InlineBlockLayout: ContainerLayout {
     private var layoutGroups: [[Layout]] = []
 
     /// Merged text layout for inline text groups (created on demand)
-    private var mergedTextLayouts: [MergedTextLayout] = []
+    internal var mergedTextLayouts: [MergedTextLayout] = []
 
     public override func calculateSize(availableWidth: CGFloat) -> CGSize {
         // Get padding
@@ -49,7 +49,7 @@ public final class InlineBlockLayout: ContainerLayout {
             var mergedLayoutIndex = 0
 
             for group in layoutGroups {
-                if group.count == 1 && !isInlineElement(group[0].element) {
+                if group.count == 1 && !isInlineElement(group[0].element) && !isAtomicInlineElement(group[0].element) {
                     // Single block-level child
                     let child = group[0]
                     let childMarginLeft = child.resolvedStyle.marginLeft ?? 0
@@ -57,10 +57,26 @@ public final class InlineBlockLayout: ContainerLayout {
                     let childSize = child.calculateSize(availableWidth: contentWidth)
                     maxChildWidth = max(maxChildWidth, childSize.width + childMarginLeft + childMarginRight)
                 } else {
-                    // Inline children - use merged text layout width
-                    let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
-                    mergedLayoutIndex += 1
-                    maxChildWidth = max(maxChildWidth, mergedLayout.size.width)
+                    // Inline group - calculate width from text segments and InlineBlocks
+                    var groupWidth: CGFloat = 0
+
+                    // Check if group has merged text
+                    let hasMergedText = group.contains { !isAtomicInlineElement($0.element) }
+                    if hasMergedText && mergedLayoutIndex < mergedTextLayouts.count {
+                        let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                        mergedLayoutIndex += 1
+                        groupWidth += mergedLayout.size.width
+                    }
+
+                    // Add InlineBlockElement widths
+                    for child in group {
+                        if isAtomicInlineElement(child.element) {
+                            let childSize = child.calculateSize(availableWidth: contentWidth)
+                            groupWidth += childSize.width
+                        }
+                    }
+
+                    maxChildWidth = max(maxChildWidth, groupWidth)
                 }
             }
 
@@ -76,7 +92,7 @@ public final class InlineBlockLayout: ContainerLayout {
             var mergedLayoutIndex = 0
 
             for group in layoutGroups {
-                if group.count == 1 && !isInlineElement(group[0].element) {
+                if group.count == 1 && !isInlineElement(group[0].element) && !isAtomicInlineElement(group[0].element) {
                     // Single block-level child
                     let child = group[0]
                     let childMarginTop = child.resolvedStyle.marginTop ?? 0
@@ -87,10 +103,26 @@ public final class InlineBlockLayout: ContainerLayout {
                     totalHeight += childSize.height
                     totalHeight += childMarginBottom
                 } else {
-                    // Inline children - use merged text layout
-                    let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
-                    mergedLayoutIndex += 1
-                    totalHeight += mergedLayout.size.height
+                    // Inline group - calculate height from text segments and InlineBlocks
+                    var groupHeight: CGFloat = 0
+
+                    // Check if group has merged text
+                    let hasMergedText = group.contains { !isAtomicInlineElement($0.element) }
+                    if hasMergedText && mergedLayoutIndex < mergedTextLayouts.count {
+                        let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                        mergedLayoutIndex += 1
+                        groupHeight = max(groupHeight, mergedLayout.size.height)
+                    }
+
+                    // Add InlineBlockElement heights
+                    for child in group {
+                        if isAtomicInlineElement(child.element) {
+                            let childSize = child.calculateSize(availableWidth: contentWidth)
+                            groupHeight = max(groupHeight, childSize.height)
+                        }
+                    }
+
+                    totalHeight += groupHeight
                 }
             }
 
@@ -115,7 +147,7 @@ public final class InlineBlockLayout: ContainerLayout {
 
         // Layout each group
         for group in layoutGroups {
-            if group.count == 1 && !isInlineElement(group[0].element) {
+            if group.count == 1 && !isInlineElement(group[0].element) && !isAtomicInlineElement(group[0].element) {
                 // Single block-level child
                 let child = group[0]
                 let childMarginTop = child.resolvedStyle.marginTop ?? 0
@@ -137,22 +169,134 @@ public final class InlineBlockLayout: ContainerLayout {
 
                 currentY += childSize.height + childMarginBottom
             } else {
-                // Inline children - layout using merged text layout
-                let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
-                mergedLayoutIndex += 1
+                // Inline group - layout elements horizontally in their original order
+                var currentX = frame.minX + paddingLeft
+                var lineHeight: CGFloat = 0
+                var segmentIndex = 0
 
-                // Update frames for all children in this group to share the merged layout frame
-                // Need to recursively set frames for InlineLayout children
+                // Calculate baseline for the line
+                // We need to find the maximum ascent among all elements in the group
+                var maxAscent: CGFloat = 0
+                var tempMergedIndex = mergedLayoutIndex
+                var tempSegmentIndex = 0
+                var inTextSegment = false
+
                 for child in group {
-                    setMergedLayoutFrame(for: child, frame: CGRect(
-                        x: frame.minX + paddingLeft,
-                        y: currentY,
-                        width: mergedLayout.size.width,
-                        height: mergedLayout.size.height
-                    ), mergedSize: mergedLayout.size)
+                    if isAtomicInlineElement(child.element) {
+                        if inTextSegment && tempSegmentIndex < mergedTextLayouts.count {
+                            let mergedLayout = mergedTextLayouts[tempMergedIndex]
+                            tempMergedIndex += 1
+                            tempSegmentIndex += 1
+
+                            // Get baseline from first line of merged text
+                            if !mergedLayout.lines.isEmpty {
+                                var ascent: CGFloat = 0
+                                CTLineGetTypographicBounds(mergedLayout.lines[0], &ascent, nil, nil)
+                                maxAscent = max(maxAscent, ascent)
+                            }
+                            inTextSegment = false
+                        }
+
+                        // InlineBlock uses its internal text baseline
+                        let baseline = getInlineBlockBaseline(for: child, contentWidth: contentWidth)
+                        maxAscent = max(maxAscent, baseline.ascent)
+                    } else {
+                        inTextSegment = true
+                    }
                 }
 
-                currentY += mergedLayout.size.height
+                // Handle remaining text segment
+                if inTextSegment && tempSegmentIndex < mergedTextLayouts.count {
+                    let mergedLayout = mergedTextLayouts[tempMergedIndex]
+                    if !mergedLayout.lines.isEmpty {
+                        var ascent: CGFloat = 0
+                        CTLineGetTypographicBounds(mergedLayout.lines[0], &ascent, nil, nil)
+                        maxAscent = max(maxAscent, ascent)
+                    }
+                }
+
+                // Track current text segment
+                var textSegmentLayouts: [Layout] = []
+
+                for child in group {
+                    if isAtomicInlineElement(child.element) {
+                        // Before laying out InlineBlock, finish any pending text segment
+                        if !textSegmentLayouts.isEmpty && segmentIndex < mergedTextLayouts.count {
+                            let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                            mergedLayoutIndex += 1
+                            segmentIndex += 1
+
+                            // Calculate text baseline offset
+                            var textAscent: CGFloat = 0
+                            if !mergedLayout.lines.isEmpty {
+                                CTLineGetTypographicBounds(mergedLayout.lines[0], &textAscent, nil, nil)
+                            }
+                            let textBaselineOffset = maxAscent - textAscent
+
+                            for textChild in textSegmentLayouts {
+                                setMergedLayoutFrame(for: textChild, frame: CGRect(
+                                    x: currentX,
+                                    y: currentY + textBaselineOffset,
+                                    width: mergedLayout.size.width,
+                                    height: mergedLayout.size.height
+                                ), mergedSize: mergedLayout.size)
+                            }
+
+                            currentX += mergedLayout.size.width
+                            lineHeight = max(lineHeight, mergedLayout.size.height + textBaselineOffset)
+                            textSegmentLayouts.removeAll()
+                        }
+
+                        // Layout InlineBlockElement with baseline alignment
+                        let baseline = getInlineBlockBaseline(for: child, contentWidth: contentWidth)
+
+                        // InlineBlock aligns its internal text baseline to the line baseline
+                        let inlineBlockBaselineOffset = maxAscent - baseline.ascent
+
+                        let childSize = child.calculateSize(availableWidth: contentWidth)
+
+                        child.frame = CGRect(
+                            x: currentX,
+                            y: currentY + inlineBlockBaselineOffset,
+                            width: childSize.width,
+                            height: childSize.height
+                        )
+
+                        child.performLayout(availableSize: childSize)
+
+                        currentX += childSize.width
+                        lineHeight = max(lineHeight, childSize.height + inlineBlockBaselineOffset)
+                    } else {
+                        // Text element - add to current segment
+                        textSegmentLayouts.append(child)
+                    }
+                }
+
+                // Finish any remaining text segment
+                if !textSegmentLayouts.isEmpty && segmentIndex < mergedTextLayouts.count {
+                    let mergedLayout = mergedTextLayouts[mergedLayoutIndex]
+                    mergedLayoutIndex += 1
+
+                    // Calculate text baseline offset
+                    var textAscent: CGFloat = 0
+                    if !mergedLayout.lines.isEmpty {
+                        CTLineGetTypographicBounds(mergedLayout.lines[0], &textAscent, nil, nil)
+                    }
+                    let textBaselineOffset = maxAscent - textAscent
+
+                    for textChild in textSegmentLayouts {
+                        setMergedLayoutFrame(for: textChild, frame: CGRect(
+                            x: currentX,
+                            y: currentY + textBaselineOffset,
+                            width: mergedLayout.size.width,
+                            height: mergedLayout.size.height
+                        ), mergedSize: mergedLayout.size)
+                    }
+
+                    lineHeight = max(lineHeight, mergedLayout.size.height + textBaselineOffset)
+                }
+
+                currentY += lineHeight
             }
         }
     }
@@ -163,8 +307,8 @@ public final class InlineBlockLayout: ContainerLayout {
         var currentInlineGroup: [Layout] = []
 
         for child in children {
-            if isInlineElement(child.element) {
-                // Add to current inline group
+            if isInlineElement(child.element) || isAtomicInlineElement(child.element) {
+                // Add all inline-level elements (text and InlineBlock) to current group
                 currentInlineGroup.append(child)
             } else {
                 // Block element - flush current inline group if any
@@ -192,69 +336,103 @@ public final class InlineBlockLayout: ContainerLayout {
         return element is TextElement || element is AttachmentElement || element is InlineElement
     }
 
+    /// Check if an element is an atomic inline element (inline-block)
+    private func isAtomicInlineElement(_ element: Element) -> Bool {
+        return element is InlineBlockElement
+    }
+
     /// Create merged text layouts for inline groups
+    /// InlineBlockElements split text into separate merged segments
     private func createMergedTextLayouts(contentWidth: CGFloat) -> [MergedTextLayout] {
         var layouts: [MergedTextLayout] = []
 
         for group in layoutGroups {
-            // Only process inline groups
-            if group.isEmpty || (group.count == 1 && !isInlineElement(group[0].element)) {
+            // Only process inline groups that contain text elements
+            let hasTextElements = group.contains { isInlineElement($0.element) }
+            if !hasTextElements {
                 continue
             }
 
-            // Merge all text elements in this group into one attributed string
-            // Need to recursively collect TextLayouts from InlineElement
-            let mergedAttrString = NSMutableAttributedString()
-            var textLayoutMapping: [(range: NSRange, layout: TextLayout)] = []
+            // Split group into text segments separated by InlineBlockElements
+            var textSegments: [[Layout]] = []
+            var currentSegment: [Layout] = []
 
             for layout in group {
-                // Recursively collect all TextLayouts
-                collectTextLayouts(from: layout, into: &textLayoutMapping, mergedString: mergedAttrString)
+                if isAtomicInlineElement(layout.element) {
+                    // InlineBlockElement breaks the text flow
+                    if !currentSegment.isEmpty {
+                        textSegments.append(currentSegment)
+                        currentSegment = []
+                    }
+                } else {
+                    // Text element
+                    currentSegment.append(layout)
+                }
             }
 
-            // Calculate layout for merged text
-            let framesetter = CTFramesetterCreateWithAttributedString(mergedAttrString)
-            let constraints = CGSize(width: contentWidth, height: .greatestFiniteMagnitude)
-            let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
-                framesetter,
-                CFRangeMake(0, mergedAttrString.length),
-                nil,
-                constraints,
-                nil
-            )
-
-            let path = CGPath(rect: CGRect(origin: .zero, size: suggestedSize), transform: nil)
-            let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, mergedAttrString.length), path, nil)
-
-            guard let lines = CTFrameGetLines(frame) as? [CTLine] else {
-                continue
+            // Add final segment
+            if !currentSegment.isEmpty {
+                textSegments.append(currentSegment)
             }
 
-            var origins = [CGPoint](repeating: .zero, count: lines.count)
-            CTFrameGetLineOrigins(frame, CFRangeMake(0, 0), &origins)
+            // Create merged layout for each text segment
+            for segment in textSegments {
+                let mergedAttrString = NSMutableAttributedString()
+                var textLayoutMapping: [(range: NSRange, layout: TextLayout)] = []
 
-            // Calculate the actual width including trailing spaces
-            // CTFramesetterSuggestFrameSizeWithConstraints may trim trailing spaces
-            // so we need to use CTLineGetTypographicBounds for accurate width
-            var maxWidth: CGFloat = 0
-            for line in lines {
-                let lineWidth = CTLineGetTypographicBounds(line, nil, nil, nil)
-                maxWidth = max(maxWidth, CGFloat(lineWidth))
+                for layout in segment {
+                    collectTextLayouts(from: layout, into: &textLayoutMapping, mergedString: mergedAttrString)
+                }
+
+                // Skip empty segments
+                if mergedAttrString.length == 0 {
+                    continue
+                }
+
+                // Calculate layout for merged text
+                let framesetter = CTFramesetterCreateWithAttributedString(mergedAttrString)
+                let constraints = CGSize(width: contentWidth, height: .greatestFiniteMagnitude)
+                let suggestedSize = CTFramesetterSuggestFrameSizeWithConstraints(
+                    framesetter,
+                    CFRangeMake(0, mergedAttrString.length),
+                    nil,
+                    constraints,
+                    nil
+                )
+
+                let path = CGPath(rect: CGRect(origin: .zero, size: suggestedSize), transform: nil)
+                let frame = CTFramesetterCreateFrame(framesetter, CFRangeMake(0, mergedAttrString.length), path, nil)
+
+                guard let lines = CTFrameGetLines(frame) as? [CTLine] else {
+                    continue
+                }
+
+                var origins = [CGPoint](repeating: .zero, count: lines.count)
+                CTFrameGetLineOrigins(frame, CFRangeMake(0, 0), &origins)
+
+                // Calculate the actual width including trailing spaces
+                // CTFramesetterSuggestFrameSizeWithConstraints may trim trailing spaces
+                // so we need to use CTLineGetTypographicBounds for accurate width
+                var maxWidth: CGFloat = 0
+                for line in lines {
+                    let lineWidth = CTLineGetTypographicBounds(line, nil, nil, nil)
+                    maxWidth = max(maxWidth, CGFloat(lineWidth))
+                }
+
+                let size = CGSize(width: ceil(max(suggestedSize.width, maxWidth)), height: ceil(suggestedSize.height))
+
+                // Store merged layout data in each TextLayout
+                for (_, textLayout) in textLayoutMapping {
+                    textLayout.setMergedLayoutData(lines: lines, lineOrigins: origins, size: size)
+                }
+
+                layouts.append(MergedTextLayout(
+                    lines: lines,
+                    lineOrigins: origins,
+                    size: size,
+                    attributedString: mergedAttrString
+                ))
             }
-
-            let size = CGSize(width: ceil(max(suggestedSize.width, maxWidth)), height: ceil(suggestedSize.height))
-
-            // Store merged layout data in each TextLayout
-            for (_, textLayout) in textLayoutMapping {
-                textLayout.setMergedLayoutData(lines: lines, lineOrigins: origins, size: size)
-            }
-
-            layouts.append(MergedTextLayout(
-                lines: lines,
-                lineOrigins: origins,
-                size: size,
-                attributedString: mergedAttrString
-            ))
         }
 
         return layouts
@@ -331,5 +509,30 @@ public final class InlineBlockLayout: ContainerLayout {
         }
 
         return NSAttributedString(string: textElement.text, attributes: attributes)
+    }
+
+    /// Get the baseline (ascent) of the first line of an InlineBlock's content
+    /// Returns the ascent and the total height
+    private func getInlineBlockBaseline(for child: Layout, contentWidth: CGFloat) -> (ascent: CGFloat, totalHeight: CGFloat) {
+        guard let inlineBlockLayout = child as? InlineBlockLayout else {
+            return (0, 0)
+        }
+
+        let paddingTop = child.resolvedStyle.paddingTop ?? 0
+
+        // Check if the InlineBlock has merged text layouts
+        if !inlineBlockLayout.mergedTextLayouts.isEmpty {
+            let firstMergedLayout = inlineBlockLayout.mergedTextLayouts[0]
+            if !firstMergedLayout.lines.isEmpty {
+                var ascent: CGFloat = 0
+                CTLineGetTypographicBounds(firstMergedLayout.lines[0], &ascent, nil, nil)
+                let childSize = child.calculateSize(availableWidth: contentWidth)
+                return (paddingTop + ascent, childSize.height)
+            }
+        }
+
+        // Fallback: use the full height as baseline (bottom alignment)
+        let childSize = child.calculateSize(availableWidth: contentWidth)
+        return (childSize.height, childSize.height)
     }
 }
